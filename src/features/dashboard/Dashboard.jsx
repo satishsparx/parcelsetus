@@ -15,6 +15,8 @@ import { Metric, PageTitle, ShipmentTable } from '../../components/shared.jsx';
 function Dashboard({ user, shipments, go, setTracking, range, setRange }) {
   const count = s => shipments.filter(x => x.status === s).length;
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || 'there';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const today = new Intl.DateTimeFormat('en-US', {
     weekday: 'long',
     month: 'long',
@@ -29,7 +31,7 @@ function Dashboard({ user, shipments, go, setTracking, range, setRange }) {
     <>
       <PageTitle
         eyebrow={today}
-        title={`Good morning, ${firstName} 👋`}
+        title={`${greeting}, ${firstName} 👋`}
         subtitle="Here’s what’s happening with your shipments today."
         action={
           <button className="button-primary" onClick={() => go('Book shipment')}>

@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import API from '../../lib/api.js';
+import ThemeSelector from '../../app/theme/ThemeSelector.jsx';
 function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome }) {
   const [form, setForm] = useState({
       fullName: '',
@@ -254,6 +255,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
         </div>
       </section>
       <section className="auth-panel">
+        <ThemeSelector className="auth-theme-selector" />
         {onHome && (
           <button className="auth-home-link" onClick={onHome}>
             <ArrowLeft size={15} /> Back to home
@@ -334,7 +336,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                       />
                     </label>
                     <label className="auth-label">
-                      Mobile <span className="optional-label">Optional</span>
+                      Mobile
                       <input
                         autoComplete="tel"
                         name="mobile"

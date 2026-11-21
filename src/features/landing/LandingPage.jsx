@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Reveal from './Reveal.jsx';
+import ThemeSelector from '../../app/theme/ThemeSelector.jsx';
 import './landing.css';
 
 const features = [
@@ -174,6 +175,7 @@ function LandingPage() {
             <a href="#how-it-works">How it works</a>
             <a href="#why-parcelsetus">Why ParcelSetus</a>
           </nav>
+          <ThemeSelector className="landing-theme-selector" />
           <div className="landing-header-actions">
             <Link className="landing-signin" to="/sign-in">
               Sign in

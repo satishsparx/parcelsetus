@@ -1,4 +1,5 @@
 import { Bell, ChevronDown, ChevronRight, Menu, Search } from 'lucide-react';
+import ThemeSelector from '../theme/ThemeSelector.jsx';
 
 export default function WorkspaceHeader({ page, onSearch, onNotify, onOpenMobileNav, onNavigate }) {
   return (
@@ -18,6 +19,7 @@ export default function WorkspaceHeader({ page, onSearch, onNotify, onOpenMobile
           />
           <kbd>⌘ K</kbd>
         </div>
+        <ThemeSelector className="workspace-theme-selector" />
         <button className="icon-button" aria-label="Notifications" onClick={onNotify}>
           <Bell size={18} />
           <i />
