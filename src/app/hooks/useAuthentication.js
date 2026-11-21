@@ -1,11 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import API from '../../lib/api.js';
 
+const workspacePaths = [
+  '/dashboard',
+  '/shipments',
+  '/book',
+  '/addresses',
+  '/payments',
+  '/settings',
+];
+const isWorkspacePath = pathname => workspacePaths.includes(pathname);
+
 export default function useAuthentication(navigate, pathname) {
   const sessionLookupStarted = useRef(false);
   const [auth, setAuth] = useState(() =>
       new URLSearchParams(window.location.search).has('reset') ||
-      !window.location.pathname.startsWith('/app')
+      !isWorkspacePath(window.location.pathname)
         ? null
         : undefined,
     ),
@@ -75,7 +85,7 @@ export default function useAuthentication(navigate, pathname) {
           const currentData = current?.ok ? await current.json() : null;
           if (currentData?.user) {
             setAuth(currentData.user);
-            navigate('/app/settings');
+            navigate('/settings');
           } else {
             setAuth(null);
             setAuthMessage('Email updated. Sign in with your new email address.');
@@ -91,7 +101,7 @@ export default function useAuthentication(navigate, pathname) {
     }
 
     if (reset) return;
-    if (!pathname.startsWith('/app')) {
+    if (!isWorkspacePath(pathname)) {
       sessionLookupStarted.current = false;
       return;
     }

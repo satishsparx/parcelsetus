@@ -106,6 +106,7 @@ button:disabled {
   flex-direction: column;
   gap: 2px;
   flex: 1;
+  min-width: 0;
 }
 .workspace-copy b,
 .profile-copy b {
@@ -116,6 +117,12 @@ button:disabled {
 .profile-copy span {
   font-size: 14px;
   color: #999ba7;
+}
+.profile-copy b,
+.profile-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .workspace-switch > svg {
   color: #9d9da8;
@@ -216,6 +223,7 @@ button:disabled {
 .profile-avatar {
   width: 31px;
   height: 31px;
+  flex: 0 0 31px;
   border-radius: 50%;
   background: linear-gradient(135deg, #eecaba, #c68f7e);
   display: grid;
@@ -323,6 +331,7 @@ button:disabled {
 .profile-avatar.small {
   width: 27px;
   height: 27px;
+  flex-basis: 27px;
   font-size: 12px;
 }
 .top-profile > svg {

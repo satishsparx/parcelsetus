@@ -23,7 +23,7 @@ function App() {
   const { toast, setToast, notify } = useToast();
   const workspaceData = useWorkspaceData(auth);
   const [mobileNav, setMobileNav] = useState(false);
-  const bookingOpen = location.pathname === '/app/book';
+  const bookingOpen = location.pathname === '/book';
 
   if (auth === undefined) {
     return (
@@ -38,14 +38,14 @@ function App() {
 
   const go = label => {
     const paths = {
-      Overview: '/app',
-      Shipments: '/app/shipments',
-      'Book shipment': '/app/book',
-      'Address book': '/app/addresses',
-      Payments: '/app/payments',
-      Settings: '/app/settings',
+      Overview: '/dashboard',
+      Shipments: '/shipments',
+      'Book shipment': '/book',
+      'Address book': '/addresses',
+      Payments: '/payments',
+      Settings: '/settings',
     };
-    navigate(paths[label] || '/app');
+    navigate(paths[label] || '/dashboard');
     setMobileNav(false);
   };
 
@@ -69,7 +69,7 @@ function App() {
   const onBooked = shipment => {
     workspaceData.addBookedShipment(shipment);
     if (shipment) {
-      navigate('/app/shipments');
+      navigate('/shipments');
       notify('Payment verified and shipment booked successfully.');
     }
   };
@@ -81,7 +81,7 @@ function App() {
   };
   const handleAuth = user => {
     setAuth(user);
-    navigate('/app', { replace: true });
+    navigate('/dashboard', { replace: true });
   };
   const authScreen = view => (
     <AuthScreen
@@ -163,7 +163,7 @@ function App() {
         path="/"
         element={
           auth ? (
-            <Navigate to="/app" replace />
+            <Navigate to="/dashboard" replace />
           ) : rootAuthView ? (
             authScreen(authView)
           ) : (
@@ -175,7 +175,7 @@ function App() {
         path="/sign-in"
         element={
           auth ? (
-            <Navigate to="/app" replace />
+            <Navigate to="/dashboard" replace />
           ) : (
             authScreen(authView === 'forgot' ? 'forgot' : 'login')
           )
@@ -183,11 +183,11 @@ function App() {
       />
       <Route
         path="/sign-up"
-        element={auth ? <Navigate to="/app" replace /> : authScreen('register')}
+        element={auth ? <Navigate to="/dashboard" replace /> : authScreen('register')}
       />
-      <Route path="/app" element={workspacePage('Overview', overview)} />
+      <Route path="/dashboard" element={workspacePage('Overview', overview)} />
       <Route
-        path="/app/shipments"
+        path="/shipments"
         element={workspacePage(
           'Shipments',
           <Shipments
@@ -203,7 +203,7 @@ function App() {
         )}
       />
       <Route
-        path="/app/addresses"
+        path="/addresses"
         element={workspacePage(
           'Address book',
           <AddressBook
@@ -214,14 +214,14 @@ function App() {
         )}
       />
       <Route
-        path="/app/payments"
+        path="/payments"
         element={workspacePage(
           'Payments',
           <Payments payments={workspaceData.payments} notify={notify} />,
         )}
       />
       <Route
-        path="/app/settings"
+        path="/settings"
         element={workspacePage(
           'Settings',
           <SettingsPage
@@ -232,7 +232,13 @@ function App() {
           />,
         )}
       />
-      <Route path="/app/book" element={workspacePage('Overview', overview)} />
+      <Route path="/book" element={workspacePage('Overview', overview)} />
+      <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/app/shipments" element={<Navigate to="/shipments" replace />} />
+      <Route path="/app/addresses" element={<Navigate to="/addresses" replace />} />
+      <Route path="/app/payments" element={<Navigate to="/payments" replace />} />
+      <Route path="/app/settings" element={<Navigate to="/settings" replace />} />
+      <Route path="/app/book" element={<Navigate to="/book" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

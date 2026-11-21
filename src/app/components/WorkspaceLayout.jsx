@@ -37,6 +37,7 @@ export default function WorkspaceLayout({
       />
       <main className="main-area">
         <WorkspaceHeader
+          user={user}
           page={page}
           onSearch={onSearch}
           onNotify={() => onNotify('You’re all caught up.')}

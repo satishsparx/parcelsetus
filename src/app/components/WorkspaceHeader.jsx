@@ -1,7 +1,24 @@
 import { Bell, ChevronDown, ChevronRight, Menu, Search } from 'lucide-react';
 import ThemeSelector from '../theme/ThemeSelector.jsx';
 
-export default function WorkspaceHeader({ page, onSearch, onNotify, onOpenMobileNav, onNavigate }) {
+export default function WorkspaceHeader({
+  user,
+  page,
+  onSearch,
+  onNotify,
+  onOpenMobileNav,
+  onNavigate,
+}) {
+  const initials =
+    user?.fullName
+      ?.trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(part => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || 'PS';
+
   return (
     <header className="topbar">
       <button className="mobile-menu" onClick={onOpenMobileNav} aria-label="Open menu">
@@ -25,8 +42,13 @@ export default function WorkspaceHeader({ page, onSearch, onNotify, onOpenMobile
           <i />
         </button>
         <div className="top-divider" />
-        <button className="top-profile" onClick={() => onNavigate('Settings')}>
-          <div className="profile-avatar small">PS</div>
+        <button
+          className="top-profile"
+          onClick={() => onNavigate('Settings')}
+          aria-label={`Open profile settings for ${user?.fullName || 'your account'}`}
+          title={user?.fullName || 'Profile settings'}
+        >
+          <div className="profile-avatar small">{initials}</div>
           <ChevronDown size={14} />
         </button>
       </div>
