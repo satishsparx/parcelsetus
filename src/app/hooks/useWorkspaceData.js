@@ -4,6 +4,7 @@ import API from '../../lib/api.js';
 export default function useWorkspaceData(auth) {
   const [shipments, setShipments] = useState([]);
   const [addresses, setAddresses] = useState([]);
+  const [addressesLoaded, setAddressesLoaded] = useState(false);
   const [payments, setPayments] = useState([]);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All shipments');
@@ -20,7 +21,8 @@ export default function useWorkspaceData(auth) {
     fetch(`${API}/addresses`, { credentials: 'include' })
       .then(response => (response.ok ? response.json() : null))
       .then(data => data && setAddresses(data))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setAddressesLoaded(true));
     fetch(`${API}/payments`, { credentials: 'include' })
       .then(response => (response.ok ? response.json() : null))
       .then(data => Array.isArray(data) && setPayments(data))
@@ -62,6 +64,7 @@ export default function useWorkspaceData(auth) {
     setShipments,
     addresses,
     setAddresses,
+    addressesLoaded,
     payments,
     setPayments,
     query,

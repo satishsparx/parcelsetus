@@ -1106,6 +1106,12 @@ button:disabled {
   font-size: 12px;
   position: relative;
 }
+.step-item b {
+  position: relative;
+  z-index: 1;
+  padding-right: 4px;
+  background: #fff;
+}
 .step-item:not(:last-child):after {
   content: '';
   height: 1px;

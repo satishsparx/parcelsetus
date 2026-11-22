@@ -42,6 +42,7 @@ const normalizePhone = value => {
 };
 
 function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
+  const preferredPickup = addresses.find(address => address.default) || addresses[0] || {};
   const [step, setStep] = useState(1),
     [selected, setSelected] = useState(null),
     [busy, setBusy] = useState(false),
@@ -54,12 +55,13 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
       'Prices shown are sample estimates. Live provider rates become available after carrier API credentials are configured.',
     ),
     [form, setForm] = useState({
-      pickupName: 'Priya Sharma',
-      pickupPhone: '9876543210',
-      pickupAddress: '4th Floor, WeWork Galaxy',
-      pickupPin: '560001',
-      pickupCity: 'Bengaluru',
-      pickupState: 'Karnataka',
+      pickupName:
+        preferredPickup.contactName || preferredPickup.name || preferredPickup.label || '',
+      pickupPhone: preferredPickup.phone || '',
+      pickupAddress: preferredPickup.address || '',
+      pickupPin: preferredPickup.pin || '',
+      pickupCity: preferredPickup.city || '',
+      pickupState: preferredPickup.state || '',
       recipient: '',
       phone: '',
       address: '',
@@ -76,6 +78,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
       cod: '',
       whatsappOptIn: false,
     });
+  const [selectedPickupAddressId, setSelectedPickupAddressId] = useState(preferredPickup.id || '');
   const addressOptions = [
     ...addresses.map(address => ({ ...address, source: address.label || 'Saved address' })),
     ...shipments.flatMap(shipment => {
@@ -128,7 +131,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
           }
         : {
             ...current,
-            pickupName: address.contactName || '',
+            pickupName: address.contactName || address.name || address.label || '',
             pickupPhone: address.phone || '',
             pickupAddress: address.address || '',
             pickupPin: address.pin || '',
@@ -136,6 +139,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
             pickupState: address.state || '',
           },
     );
+    if (!isDestination) setSelectedPickupAddressId(address.id || '');
     setAddressSearchPhone('');
   };
   useEffect(() => {
@@ -423,10 +427,11 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <select
                       className="saved-address-select"
                       aria-label="Choose a saved pickup address"
-                      defaultValue=""
+                      value={selectedPickupAddressId}
                       onChange={event => {
                         const address = addresses.find(item => item.id === event.target.value);
                         if (address) applyAddressToForm(address, false);
+                        else setSelectedPickupAddressId('');
                       }}
                     >
                       <option value="">Choose a saved pickup address</option>

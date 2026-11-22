@@ -151,6 +151,10 @@
   border-right-color: #30313e;
 }
 
+:root[data-theme='dark'] .step-item b {
+  background: #1a1b25;
+}
+
 :root[data-theme='dark'] .brand,
 :root[data-theme='dark'] .workspace-copy b,
 :root[data-theme='dark'] .profile-copy b,
