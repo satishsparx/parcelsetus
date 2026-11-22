@@ -133,6 +133,7 @@ function App() {
         onSearch={workspaceData.setQuery}
         bookingOpen={bookingOpen}
         addresses={workspaceData.addresses}
+        shipments={workspaceData.shipments}
         onBooked={onBooked}
         tracking={workspaceData.tracking}
         onCloseTracking={() => workspaceData.setTracking(null)}

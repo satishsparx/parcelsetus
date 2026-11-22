@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, MapPin, Pencil, Plus, ShieldCheck, Trash2, X } from 'lucide-react';
 import API from '../../lib/api.js';
 import { Field, PageTitle } from '../../components/shared.jsx';
@@ -168,103 +169,105 @@ function AddressBook({ addresses, setAddresses, notify }) {
           </div>
         )}
       </div>
-      {show && (
-        <div className="modal-backdrop">
-          <div className="address-modal">
-            <div className="modal-head">
-              <div>
-                <div className="eyebrow">ADDRESS BOOK</div>
-                <h2>{form.id ? 'Edit pickup address' : 'Add a new address'}</h2>
-                <p>Save a location for quicker bookings.</p>
-              </div>
-              <button
-                className="modal-close"
-                onClick={() => {
-                  setShow(false);
-                  setForm(emptyForm());
-                }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <form className="form-grid" onSubmit={save}>
-              <Field
-                label="Address label"
-                name="label"
-                value={form.label}
-                onChange={e => setForm({ ...form, label: e.target.value })}
-                placeholder="e.g. Main warehouse"
-                required
-              />
-              <Field
-                label="Contact name"
-                name="contactName"
-                value={form.contactName}
-                onChange={e => setForm({ ...form, contactName: e.target.value })}
-                required
-              />
-              <Field
-                label="Phone number"
-                name="phone"
-                value={form.phone}
-                onChange={e => setForm({ ...form, phone: e.target.value })}
-              />
-              <Field
-                label="PIN code"
-                name="pin"
-                value={form.pin}
-                onChange={e => setForm({ ...form, pin: e.target.value })}
-                required
-              />
-              <Field
-                label="Full address"
-                name="address"
-                value={form.address}
-                onChange={e => setForm({ ...form, address: e.target.value })}
-                wide
-                required
-              />
-              <Field
-                label="City"
-                name="city"
-                value={form.city}
-                onChange={e => setForm({ ...form, city: e.target.value })}
-              />
-              <Field
-                label="State"
-                name="state"
-                value={form.state}
-                onChange={e => setForm({ ...form, state: e.target.value })}
-              />
-              <label className="default-address-check">
-                <input
-                  type="checkbox"
-                  checked={form.default}
-                  onChange={e => setForm({ ...form, default: e.target.checked })}
-                />
-                Set as default pickup address
-              </label>
-              {error && <div className="auth-alert error address-form-error">{error}</div>}
-              <div className="modal-footer address-form-footer">
+      {show &&
+        createPortal(
+          <div className="modal-backdrop">
+            <div className="address-modal">
+              <div className="modal-head">
+                <div>
+                  <div className="eyebrow">ADDRESS BOOK</div>
+                  <h2>{form.id ? 'Edit pickup address' : 'Add a new address'}</h2>
+                  <p>Save a location for quicker bookings.</p>
+                </div>
                 <button
-                  className="button-secondary"
-                  type="button"
+                  className="modal-close"
                   onClick={() => {
                     setShow(false);
                     setForm(emptyForm());
-                    setError('');
                   }}
                 >
-                  Cancel
-                </button>
-                <button className="button-primary" type="submit" disabled={busy}>
-                  {busy ? 'Saving…' : 'Save address'} <ArrowRight size={15} />
+                  <X size={18} />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+              <form className="form-grid" onSubmit={save}>
+                <Field
+                  label="Address label"
+                  name="label"
+                  value={form.label}
+                  onChange={e => setForm({ ...form, label: e.target.value })}
+                  placeholder="e.g. Main warehouse"
+                  required
+                />
+                <Field
+                  label="Contact name"
+                  name="contactName"
+                  value={form.contactName}
+                  onChange={e => setForm({ ...form, contactName: e.target.value })}
+                  required
+                />
+                <Field
+                  label="Phone number"
+                  name="phone"
+                  value={form.phone}
+                  onChange={e => setForm({ ...form, phone: e.target.value })}
+                />
+                <Field
+                  label="PIN code"
+                  name="pin"
+                  value={form.pin}
+                  onChange={e => setForm({ ...form, pin: e.target.value })}
+                  required
+                />
+                <Field
+                  label="Full address"
+                  name="address"
+                  value={form.address}
+                  onChange={e => setForm({ ...form, address: e.target.value })}
+                  wide
+                  required
+                />
+                <Field
+                  label="City"
+                  name="city"
+                  value={form.city}
+                  onChange={e => setForm({ ...form, city: e.target.value })}
+                />
+                <Field
+                  label="State"
+                  name="state"
+                  value={form.state}
+                  onChange={e => setForm({ ...form, state: e.target.value })}
+                />
+                <label className="default-address-check">
+                  <input
+                    type="checkbox"
+                    checked={form.default}
+                    onChange={e => setForm({ ...form, default: e.target.checked })}
+                  />
+                  Set as default pickup address
+                </label>
+                {error && <div className="auth-alert error address-form-error">{error}</div>}
+                <div className="modal-footer address-form-footer">
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={() => {
+                      setShow(false);
+                      setForm(emptyForm());
+                      setError('');
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button className="button-primary" type="submit" disabled={busy}>
+                    {busy ? 'Saving…' : 'Save address'} <ArrowRight size={15} />
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

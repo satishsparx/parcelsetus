@@ -34,13 +34,21 @@ const loadRazorpay = () => {
   return razorpayLoader;
 };
 
-function BookingModal({ onClose, onBooked, addresses }) {
+const normalizePhone = value => {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+  return digits;
+};
+
+function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
   const [step, setStep] = useState(1),
     [selected, setSelected] = useState(null),
     [busy, setBusy] = useState(false),
     [paymentError, setPaymentError] = useState(''),
     [shipmentId, setShipmentId] = useState(createShipmentId),
     [paymentAttemptStarted, setPaymentAttemptStarted] = useState(false),
+    [addressSearchPhone, setAddressSearchPhone] = useState(''),
     [rates, setRates] = useState(seedQuotes),
     [rateNotice, setRateNotice] = useState(
       'Prices shown are sample estimates. Live provider rates become available after carrier API credentials are configured.',
@@ -68,6 +76,68 @@ function BookingModal({ onClose, onBooked, addresses }) {
       cod: '',
       whatsappOptIn: false,
     });
+  const addressOptions = [
+    ...addresses.map(address => ({ ...address, source: address.label || 'Saved address' })),
+    ...shipments.flatMap(shipment => {
+      const details = shipment.details;
+      if (!details) return [];
+      return [
+        {
+          contactName: details.pickupName,
+          phone: details.pickupPhone,
+          address: details.pickupAddress,
+          pin: details.pickupPin,
+          city: details.pickupCity,
+          state: details.pickupState,
+          source: 'Previous shipment',
+        },
+        {
+          contactName: details.recipient,
+          phone: details.phone,
+          address: details.address,
+          pin: details.destination,
+          city: details.city,
+          state: details.state,
+          source: 'Previous shipment',
+        },
+      ];
+    }),
+  ].reduce((unique, address) => {
+    if (!address.address || !address.pin || !normalizePhone(address.phone)) return unique;
+    const key = `${normalizePhone(address.phone)}|${String(address.address).trim().toLowerCase()}|${address.pin}`;
+    if (unique.some(item => item.key === key)) return unique;
+    unique.push({ ...address, key });
+    return unique;
+  }, []);
+  const searchDigits = normalizePhone(addressSearchPhone);
+  const matchingAddresses =
+    searchDigits.length >= 4
+      ? addressOptions.filter(address => normalizePhone(address.phone).includes(searchDigits))
+      : [];
+  const applyAddressToForm = (address, isDestination) => {
+    setForm(current =>
+      isDestination
+        ? {
+            ...current,
+            recipient: address.contactName || '',
+            phone: address.phone || '',
+            address: address.address || '',
+            pin: address.pin || '',
+            city: address.city || '',
+            state: address.state || '',
+          }
+        : {
+            ...current,
+            pickupName: address.contactName || '',
+            pickupPhone: address.phone || '',
+            pickupAddress: address.address || '',
+            pickupPin: address.pin || '',
+            pickupCity: address.city || '',
+            pickupState: address.state || '',
+          },
+    );
+    setAddressSearchPhone('');
+  };
   useEffect(() => {
     if (step !== 3) return;
     let live = true;
@@ -298,6 +368,51 @@ function BookingModal({ onClose, onBooked, addresses }) {
           {step === 1 && (
             <>
               <div className="section-kicker">01 — ROUTE DETAILS</div>
+              <div className="address-lookup">
+                <Field
+                  label="Find a saved address by mobile number"
+                  name="addressSearchPhone"
+                  value={addressSearchPhone}
+                  onChange={event => setAddressSearchPhone(event.target.value)}
+                  placeholder="Enter the contact mobile number"
+                  type="tel"
+                />
+                {searchDigits.length >= 4 && (
+                  <div className="address-lookup-results" aria-live="polite">
+                    {matchingAddresses.length ? (
+                      matchingAddresses.map(address => (
+                        <div className="address-lookup-result" key={address.key}>
+                          <div className="address-lookup-copy">
+                            <b>{address.contactName || 'Saved contact'}</b>
+                            <span>{address.phone}</span>
+                            <small>
+                              {address.address}, {address.city ? `${address.city}, ` : ''}
+                              {address.state ? `${address.state} ` : ''}
+                              {address.pin}
+                            </small>
+                            <em>{address.source}</em>
+                          </div>
+                          <div className="address-lookup-actions">
+                            <button
+                              type="button"
+                              onClick={() => applyAddressToForm(address, false)}
+                            >
+                              Use for pickup
+                            </button>
+                            <button type="button" onClick={() => applyAddressToForm(address, true)}>
+                              Use for destination
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="address-lookup-empty">
+                        No previous addresses match this number.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
               <div className="route-columns">
                 <fieldset className="form-card">
                   <legend>
@@ -307,24 +422,17 @@ function BookingModal({ onClose, onBooked, addresses }) {
                   {addresses.length > 0 && (
                     <select
                       className="saved-address-select"
-                      onChange={e => {
-                        const a = addresses.find(x => x.id === e.target.value);
-                        if (a)
-                          setForm({
-                            ...form,
-                            pickupName: a.contactName || form.pickupName,
-                            pickupPhone: a.phone || form.pickupPhone,
-                            pickupAddress: a.address || '',
-                            pickupPin: a.pin || '',
-                            pickupCity: a.city || '',
-                            pickupState: a.state || '',
-                          });
+                      aria-label="Choose a saved pickup address"
+                      defaultValue=""
+                      onChange={event => {
+                        const address = addresses.find(item => item.id === event.target.value);
+                        if (address) applyAddressToForm(address, false);
                       }}
                     >
-                      <option value="">Choose saved pickup address</option>
-                      {addresses.map(a => (
-                        <option value={a.id} key={a.id}>
-                          {a.label}
+                      <option value="">Choose a saved pickup address</option>
+                      {addresses.map(address => (
+                        <option value={address.id} key={address.id}>
+                          {address.label || address.contactName} · {address.pin}
                         </option>
                       ))}
                     </select>

@@ -17,6 +17,7 @@ export default function WorkspaceLayout({
   children,
   bookingOpen,
   addresses,
+  shipments,
   onBooked,
   tracking,
   onCloseTracking,
@@ -50,6 +51,7 @@ export default function WorkspaceLayout({
         <BookingModal
           onClose={() => onNavigate('Overview')}
           addresses={addresses}
+          shipments={shipments}
           onBooked={onBooked}
         />
       )}

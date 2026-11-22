@@ -1268,6 +1268,75 @@ button:disabled {
   margin: 0 0 9px;
   background: white;
 }
+.address-lookup {
+  margin-bottom: 14px;
+}
+.address-lookup-results {
+  display: grid;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.address-lookup-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border: 1px solid #e9e7f0;
+  border-radius: 7px;
+  background: #fbfaff;
+}
+.address-lookup-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.address-lookup-copy b {
+  color: #383943;
+  font-size: 12px;
+}
+.address-lookup-copy span,
+.address-lookup-copy small,
+.address-lookup-copy em {
+  overflow: hidden;
+  color: #777986;
+  font-size: 11px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.address-lookup-copy em {
+  color: #8274c5;
+}
+.address-lookup-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+.address-lookup-actions button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid #dcd7ef;
+  border-radius: 5px;
+  background: #fff;
+  color: #5e4ac0;
+  font-size: 11px;
+  font-weight: 600;
+}
+.address-lookup-actions button:hover {
+  border-color: #a99be4;
+  background: #f4f1ff;
+}
+.address-lookup-empty {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e9e7f0;
+  border-radius: 7px;
+  color: #777986;
+  font-size: 12px;
+}
 .modal-footer {
   height: 60px;
   border-top: 1px solid #efeff3;

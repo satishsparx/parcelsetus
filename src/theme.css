@@ -270,6 +270,37 @@
   color: #d8d7e1;
 }
 
+:root[data-theme='dark'] .address-lookup-result,
+:root[data-theme='dark'] .address-lookup-empty {
+  border-color: #363744;
+  background: #20212b;
+  color: #c6c5d0;
+}
+
+:root[data-theme='dark'] .address-lookup-copy b {
+  color: #eeedf5;
+}
+
+:root[data-theme='dark'] .address-lookup-copy span,
+:root[data-theme='dark'] .address-lookup-copy small {
+  color: #b0afbd;
+}
+
+:root[data-theme='dark'] .address-lookup-copy em {
+  color: #b9adff;
+}
+
+:root[data-theme='dark'] .address-lookup-actions button {
+  border-color: #49445f;
+  background: #29263c;
+  color: #d1c8ff;
+}
+
+:root[data-theme='dark'] .address-lookup-actions button:hover {
+  border-color: #7864c6;
+  background: #342e4d;
+}
+
 :root[data-theme='dark'] .shipment-summary b,
 :root[data-theme='dark'] .amount,
 :root[data-theme='dark'] .table-footer b,
