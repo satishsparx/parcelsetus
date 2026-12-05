@@ -152,8 +152,6 @@ function App() {
       shipments={workspaceData.shipments}
       go={go}
       setTracking={workspaceData.setTracking}
-      range={workspaceData.range}
-      setRange={workspaceData.setRange}
     />
   );
 

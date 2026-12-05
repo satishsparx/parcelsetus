@@ -341,6 +341,10 @@
   border-color: #7864c6;
   background: #29263c;
 }
+:root[data-theme='dark'] .rate-card.unavailable {
+  background: #1b1c25;
+  color: #8d8d9b;
+}
 
 :root[data-theme='dark'] .info-note,
 :root[data-theme='dark'] .route-summary,

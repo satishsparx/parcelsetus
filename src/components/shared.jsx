@@ -13,7 +13,17 @@ export function PageTitle({ eyebrow, title, subtitle, action }) {
   );
 }
 
-export function Metric({ label, value, delta, positive, sub, icon: Icon, color, spark }) {
+export function Metric({
+  label,
+  value,
+  delta,
+  positive,
+  sub,
+  icon: Icon,
+  color,
+  spark = [],
+  showTrend = true,
+}) {
   return (
     <div className="metric-card">
       <div className="metric-top">
@@ -25,16 +35,22 @@ export function Metric({ label, value, delta, positive, sub, icon: Icon, color, 
       <div className="metric-bottom">
         <div>
           <strong>{value}</strong>
-          <div className="metric-delta">
-            <b className={positive ? 'positive' : ''}>{delta}</b>
-            <span>{sub}</span>
+          {showTrend ? (
+            <div className="metric-delta">
+              <b className={positive ? 'positive' : ''}>{delta}</b>
+              <span>{sub}</span>
+            </div>
+          ) : (
+            <span className="metric-caption">{sub}</span>
+          )}
+        </div>
+        {showTrend && (
+          <div className={`sparkline ${color}`}>
+            {spark.map((h, i) => (
+              <i key={i} style={{ height: `${h}%` }} />
+            ))}
           </div>
-        </div>
-        <div className={`sparkline ${color}`}>
-          {spark.map((h, i) => (
-            <i key={i} style={{ height: `${h}%` }} />
-          ))}
-        </div>
+        )}
       </div>
     </div>
   );

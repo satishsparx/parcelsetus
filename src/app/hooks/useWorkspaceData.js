@@ -9,7 +9,6 @@ export default function useWorkspaceData(auth) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All shipments');
   const [tracking, setTracking] = useState(null);
-  const [range, setRange] = useState('Last 30 days');
 
   useEffect(() => {
     if (!auth) return;
@@ -73,8 +72,6 @@ export default function useWorkspaceData(auth) {
     setStatusFilter,
     tracking,
     setTracking,
-    range,
-    setRange,
     visibleShipments,
     addBookedShipment,
   };

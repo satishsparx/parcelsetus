@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronDown,
   MapPin,
   Package,
   Plus,
@@ -12,7 +11,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { Metric, PageTitle, ShipmentTable } from '../../components/shared.jsx';
-function Dashboard({ user, shipments, go, setTracking, range, setRange }) {
+function Dashboard({ user, shipments, go, setTracking }) {
   const count = s => shipments.filter(x => x.status === s).length;
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || 'there';
   const hour = new Date().getHours();
@@ -25,8 +24,9 @@ function Dashboard({ user, shipments, go, setTracking, range, setRange }) {
   })
     .format(new Date())
     .toUpperCase();
-  const delivered = count('Delivered'),
-    transit = shipments.filter(x => ['In transit', 'Out for delivery'].includes(x.status)).length;
+  const delivered = count('Delivered');
+  const transit = shipments.filter(x => ['In transit', 'Out for delivery'].includes(x.status)).length;
+  const needsAttention = count('Exception');
   return (
     <>
       <PageTitle
@@ -40,56 +40,42 @@ function Dashboard({ user, shipments, go, setTracking, range, setRange }) {
         }
       />
       <div className="overview-toolbar">
-        <div className="live-pill">
-          <span /> All systems operational
-        </div>
-        <button
-          className="select-button"
-          onClick={() => setRange(range === 'Last 30 days' ? 'This month' : 'Last 30 days')}
-        >
-          {range}
-          <ChevronDown size={14} />
-        </button>
+        <p className="overview-note">
+          Counts reflect the latest shipment statuses in your workspace.
+        </p>
       </div>
       <div className="metric-grid">
         <Metric
           label="Total shipments"
           value={shipments.length.toString().padStart(2, '0')}
-          delta="12.8%"
-          positive
-          sub="vs. previous period"
+          sub="Saved in your workspace"
           icon={Package}
           color="violet"
-          spark={[14, 22, 18, 28, 20, 34, 28, 39, 30, 44, 35, 50]}
+          showTrend={false}
         />
         <Metric
           label="Delivered"
           value={delivered.toString().padStart(2, '0')}
-          delta="8.2%"
-          positive
-          sub="vs. previous period"
+          sub="Current status"
           icon={Check}
           color="green"
-          spark={[22, 18, 24, 19, 31, 24, 35, 28, 40, 34, 47, 42]}
+          showTrend={false}
         />
         <Metric
           label="In transit"
           value={transit.toString().padStart(2, '0')}
-          delta="3.1%"
-          positive
-          sub="vs. previous period"
+          sub="In transit or out for delivery"
           icon={Truck}
           color="blue"
-          spark={[17, 25, 20, 32, 25, 29, 38, 33, 45, 38, 49, 44]}
+          showTrend={false}
         />
         <Metric
           label="Needs attention"
-          value={count('Exception').toString().padStart(2, '0')}
-          delta="2 shipments"
-          sub="Require your attention"
+          value={needsAttention.toString().padStart(2, '0')}
+          sub="Marked as exception"
           icon={Activity}
           color="orange"
-          spark={[35, 24, 32, 19, 30, 22, 28, 18, 26, 17, 22, 14]}
+          showTrend={false}
         />
       </div>
       <div className="dashboard-grid">

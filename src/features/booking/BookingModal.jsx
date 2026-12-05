@@ -51,6 +51,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
     [paymentAttemptStarted, setPaymentAttemptStarted] = useState(false),
     [addressSearchPhone, setAddressSearchPhone] = useState(''),
     [rates, setRates] = useState(seedQuotes),
+    [unavailableRates, setUnavailableRates] = useState([]),
     [rateNotice, setRateNotice] = useState(
       'Prices shown are sample estimates. Live provider rates become available after carrier API credentials are configured.',
     ),
@@ -181,20 +182,34 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                   ? 'orange'
                   : 'purple',
           }));
+        const shadowfax = data.find(x => x.provider === 'Shadowfax');
+        setUnavailableRates(
+          shadowfax?.available
+            ? []
+            : [{
+                provider: 'Shadowfax',
+                service: 'Next Day Air',
+                reason: shadowfax?.reason || 'Not returned by the shipping API',
+              }],
+        );
         if (available.length) {
           setRates(available);
           setSelected(null);
           setRateNotice('Rates are demo estimates until live carrier credentials are configured.');
-        } else
+        } else {
+          setRates([]);
           setRateNotice(
             'No configured courier can serve this route. Check both PIN codes and parcel details.',
           );
+        }
       })
       .catch(() => {
-        if (live)
+        if (live) {
+          setUnavailableRates([]);
           setRateNotice(
             'Showing sample estimates. Start the API to check configured carrier services.',
           );
+        }
       });
     return () => {
       live = false;
@@ -679,6 +694,21 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                       {selected === i && <Check size={12} />}
                     </span>
                   </button>
+                ))}
+                {unavailableRates.map(q => (
+                  <div className="rate-card unavailable" key={q.provider} aria-disabled="true">
+                    <span className={`provider-mark large ${providerTone(q.provider)}`}>
+                      {providerLetter(q.provider)}
+                    </span>
+                    <span className="rate-main">
+                      <b>
+                        {q.provider}
+                        <small>{q.service}</small>
+                      </b>
+                      <span className="rate-delivery">Unavailable for this route</span>
+                    </span>
+                    <span className="rate-unavailable-reason">{q.reason || 'Check the PIN codes'}</span>
+                  </div>
                 ))}
               </div>
               <p className="quote-disclaimer">
