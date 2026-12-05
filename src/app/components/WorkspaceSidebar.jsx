@@ -12,6 +12,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import BrandMark from '../../components/BrandMark.jsx';
 
 const navigation = [
   {
@@ -53,9 +54,7 @@ export default function WorkspaceSidebar({
     <>
       <aside className={`sidebar ${mobileNav ? 'mobile-open' : ''}`}>
         <div className="brand">
-          <div className="brand-icon">
-            <Package size={20} strokeWidth={2.4} />
-          </div>
+          <BrandMark />
           <span>
             parcel<span className="brand-light">setus</span>
           </span>

@@ -120,6 +120,19 @@
   color: #eeedf5;
 }
 
+:root[data-theme='dark'] .brand-icon,
+:root[data-theme='dark'] .landing-brand-icon {
+  filter: brightness(1.4) saturate(1.12) drop-shadow(0 0 5px rgb(153 102 255 / 42%));
+}
+
+:root[data-theme='dark'] .brand-mark-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .brand-mark-dark {
+  display: block;
+}
+
 :root[data-theme='dark'] body,
 :root[data-theme='dark'] .app-shell,
 :root[data-theme='dark'] .main-area {

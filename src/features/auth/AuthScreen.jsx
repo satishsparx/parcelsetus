@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import API from '../../lib/api.js';
+import BrandMark from '../../components/BrandMark.jsx';
 import ThemeSelector from '../../app/theme/ThemeSelector.jsx';
 function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome }) {
   const [form, setForm] = useState({
@@ -201,9 +202,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
     <main className="auth-page">
       <section className="auth-visual">
         <div className="auth-brand">
-          <div className="brand-icon">
-            <Package size={20} />
-          </div>
+          <BrandMark />
           <span>
             parcel<span>setus</span>
           </span>
@@ -262,9 +261,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
           </button>
         )}
         <div className="auth-mobile-brand">
-          <div className="brand-icon">
-            <Package size={18} />
-          </div>
+          <BrandMark />
           <b>
             parcel<span>setus</span>
           </b>

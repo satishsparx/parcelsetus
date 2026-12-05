@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Package } from 'lucide-react';
 import AuthScreen from './features/auth/AuthScreen.jsx';
+import BrandMark from './components/BrandMark.jsx';
 import LandingPage from './features/landing/LandingPage.jsx';
 import Dashboard from './features/dashboard/Dashboard.jsx';
 import Shipments from './features/shipments/Shipments.jsx';
@@ -28,9 +28,7 @@ function App() {
   if (auth === undefined) {
     return (
       <div className="auth-loading">
-        <div className="brand-icon">
-          <Package size={20} />
-        </div>
+        <BrandMark />
         <span>Loading your workspace…</span>
       </div>
     );

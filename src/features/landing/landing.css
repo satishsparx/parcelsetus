@@ -40,26 +40,21 @@
 .landing-brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 2px;
   color: var(--landing-ink);
 }
 
 .landing-brand-icon {
-  width: 37px;
-  height: 37px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--landing-primary);
-  color: #fff;
-  transition:
-    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 220ms ease;
+  width: 46px;
+  height: 31px;
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .landing-brand:hover .landing-brand-icon {
-  transform: rotate(-7deg) scale(1.05);
-  box-shadow: 0 6px 16px rgba(109, 85, 223, 0.25);
+  transform: scale(1.04);
 }
 
 .landing-brand-word {
@@ -67,6 +62,8 @@
     800 21px/1 'Manrope',
     sans-serif;
   letter-spacing: -1px;
+  position: relative;
+  top: -1px;
 }
 
 .landing-brand-word span {
@@ -986,9 +983,8 @@
 }
 
 .landing-footer .landing-brand-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 36px;
+  height: 24px;
 }
 
 .landing-footer .landing-brand-word {

@@ -13,6 +13,7 @@ import {
 import { Link } from 'react-router-dom';
 import Reveal from './Reveal.jsx';
 import ThemeSelector from '../../app/theme/ThemeSelector.jsx';
+import BrandMark from '../../components/BrandMark.jsx';
 import './landing.css';
 
 const features = [
@@ -39,9 +40,7 @@ const features = [
 function Brand({ light = false }) {
   return (
     <Link className={`landing-brand ${light ? 'light' : ''}`} to="/" aria-label="ParcelSetus home">
-      <span className="landing-brand-icon">
-        <Package size={19} strokeWidth={2.2} />
-      </span>
+      <BrandMark className="landing-brand-icon" />
       <span className="landing-brand-word">
         parcel<span>setus</span>
       </span>
