@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,26 +14,46 @@ import {
 import { apiRequest } from '../../lib/api.js';
 import BrandMark from '../../components/BrandMark.jsx';
 import ThemeSelector from '../../app/theme/ThemeSelector.jsx';
+import { authSchemas } from '../../lib/formSchemas.js';
 function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome }) {
-  const [form, setForm] = useState({
-      fullName: '',
-      email: '',
-      mobile: '',
-      password: '',
-      businessName: '',
-      accountType: 'Individual',
-      confirmPassword: '',
-    }),
-    [busy, setBusy] = useState(false),
+  const initialValues = {
+    fullName: '',
+    email: '',
+    mobile: '',
+    password: '',
+    businessName: '',
+    accountType: 'Individual',
+    confirmPassword: '',
+  };
+  const schema = authSchemas[view] || authSchemas.login;
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors: validationErrors },
+  } = useForm({
+    resolver: (values, context, options) => zodResolver(schema)(values, context, options),
+    defaultValues: initialValues,
+  });
+  const form = useWatch({ control });
+  const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [devLink, setDevLink] = useState('');
-  const formRef = useRef(form);
+  const formRef = useRef(initialValues);
+  useEffect(() => {
+    formRef.current = form;
+  }, [form]);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const updateForm = nextForm => {
     formRef.current = nextForm;
-    setForm(nextForm);
+    Object.entries(nextForm).forEach(([name, value]) => setValue(name, value));
   };
-  const update = e => updateForm({ ...formRef.current, [e.target.name]: e.target.value });
+  const update = e => {
+    const { name, value } = e.target;
+    formRef.current = { ...formRef.current, [name]: value };
+    setValue(name, value, { shouldDirty: true, shouldValidate: true });
+  };
   useEffect(() => {
     if (!googleClientId || !['login', 'register'].includes(view)) return;
     let mounted = true;
@@ -94,15 +116,10 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
       mounted = false;
     };
   }, [view, googleClientId, onAuth]);
-  const submit = async e => {
-    e.preventDefault();
+  const submit = async () => {
     setError('');
     setMessage('');
     setDevLink('');
-    if (view === 'register' && form.password !== form.confirmPassword) {
-      setError('Your passwords do not match.');
-      return;
-    }
     setBusy(true);
     let endpoint, body;
     if (view === 'register') {
@@ -274,12 +291,13 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
           <h2>{heading[0]}</h2>
           <p className="auth-subtitle">{heading[1]}</p>
           {isForm && (
-            <form className="auth-form" onSubmit={submit}>
+            <form className="auth-form" onSubmit={handleSubmit(submit)} noValidate>
               {view === 'register' && (
                 <>
                   <label className="auth-label">
                     Full name
                     <input
+                      {...register('fullName')}
                       autoComplete="name"
                       name="fullName"
                       value={form.fullName}
@@ -288,6 +306,11 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                       required
                       minLength={2}
                     />
+                    {validationErrors.fullName && (
+                      <small className="form-field-error" role="alert">
+                        {validationErrors.fullName.message}
+                      </small>
+                    )}
                   </label>
                   <label className="auth-label">
                     I’m signing up as
@@ -308,6 +331,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                     <label className="auth-label">
                       Business name <span className="optional-label">Optional</span>
                       <input
+                        {...register('businessName')}
                         autoComplete="organization"
                         name="businessName"
                         value={form.businessName}
@@ -320,6 +344,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                     <label className="auth-label">
                       Email address
                       <input
+                        {...register('email')}
                         autoComplete="email"
                         type="email"
                         name="email"
@@ -328,10 +353,16 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                         placeholder="you@company.com"
                         required
                       />
+                      {validationErrors.email && (
+                        <small className="form-field-error" role="alert">
+                          {validationErrors.email.message}
+                        </small>
+                      )}
                     </label>
                     <label className="auth-label">
                       Mobile
                       <input
+                        {...register('mobile')}
                         autoComplete="tel"
                         name="mobile"
                         value={form.mobile}
@@ -346,6 +377,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                 <label className="auth-label">
                   Email address
                   <input
+                    {...register('email')}
                     autoComplete="email"
                     type="email"
                     name="email"
@@ -354,12 +386,18 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                     placeholder="you@company.com"
                     required
                   />
+                  {validationErrors.email && (
+                    <small className="form-field-error" role="alert">
+                      {validationErrors.email.message}
+                    </small>
+                  )}
                 </label>
               )}
               {(view === 'login' || view === 'register' || view === 'reset') && (
                 <label className="auth-label">
                   {view === 'reset' ? 'New password' : 'Password'}
                   <input
+                    {...register('password')}
                     autoComplete={view === 'login' ? 'current-password' : 'new-password'}
                     type="password"
                     name="password"
@@ -372,13 +410,21 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                     minLength={view === 'login' ? 1 : 10}
                     maxLength={128}
                   />
-                  {view === 'register' && <small>Use at least 10 characters.</small>}
+                  {validationErrors.password && (
+                    <small className="form-field-error" role="alert">
+                      {validationErrors.password.message}
+                    </small>
+                  )}
+                  {view === 'register' && !validationErrors.password && (
+                    <small>Use at least 10 characters.</small>
+                  )}
                 </label>
               )}
               {view === 'register' && (
                 <label className="auth-label">
                   Confirm password
                   <input
+                    {...register('confirmPassword')}
                     autoComplete="new-password"
                     type="password"
                     name="confirmPassword"
@@ -388,6 +434,11 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
                     required
                     minLength={10}
                   />
+                  {validationErrors.confirmPassword && (
+                    <small className="form-field-error" role="alert">
+                      {validationErrors.confirmPassword.message}
+                    </small>
+                  )}
                 </label>
               )}
               {error && (

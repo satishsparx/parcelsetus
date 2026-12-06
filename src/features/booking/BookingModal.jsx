@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +16,7 @@ import { apiRequest } from '../../lib/api.js';
 import { seedQuotes } from '../../data/carrierQuotes.js';
 import { Field, ReviewBlock } from '../../components/shared.jsx';
 import { providerLetter, providerTone } from '../../lib/carriers.js';
+import { bookingSchema } from '../../lib/formSchemas.js';
 
 let razorpayLoader;
 const createShipmentId = () =>
@@ -79,7 +82,17 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
       cod: '',
       whatsappOptIn: false,
     });
-  const [validationErrors, setValidationErrors] = useState({});
+  const {
+    register,
+    setValue,
+    trigger,
+    getFieldState,
+    formState: { errors: formErrors },
+  } = useForm({
+    resolver: zodResolver(bookingSchema),
+    mode: 'onTouched',
+    defaultValues: form,
+  });
   const [selectedPickupAddressId, setSelectedPickupAddressId] = useState(preferredPickup.id || '');
   const addressOptions = [
     ...addresses.map(address => ({ ...address, source: address.label || 'Saved address' })),
@@ -138,44 +151,13 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
           pickupState: address.state || '',
         };
     setForm(current => ({ ...current, ...values }));
+    Object.entries(values).forEach(([name, value]) =>
+      setValue(name, value, { shouldValidate: true, shouldDirty: true }),
+    );
     const fields = isDestination
       ? ['recipient', 'phone', 'address', 'pin']
       : ['pickupName', 'pickupPhone', 'pickupAddress', 'pickupPin'];
-    const errors = isDestination
-      ? {
-          recipient: values.recipient.trim() ? '' : 'Enter the recipient’s name.',
-          phone:
-            normalizePhone(values.phone).length >= 8
-              ? ''
-              : 'Enter a phone number with at least 8 digits.',
-          address:
-            values.address.trim().length >= 5
-              ? ''
-              : 'Enter a delivery address with at least 5 characters.',
-          pin: /^\d{6}$/.test(String(values.pin).trim()) ? '' : 'Enter a valid 6-digit PIN code.',
-        }
-      : {
-          pickupName: values.pickupName.trim() ? '' : 'Enter a pickup contact name.',
-          pickupPhone:
-            normalizePhone(values.pickupPhone).length >= 8
-              ? ''
-              : 'Enter a phone number with at least 8 digits.',
-          pickupAddress:
-            values.pickupAddress.trim().length >= 5
-              ? ''
-              : 'Enter a pickup address with at least 5 characters.',
-          pickupPin: /^\d{6}$/.test(String(values.pickupPin).trim())
-            ? ''
-            : 'Enter a valid 6-digit PIN code.',
-        };
-    setValidationErrors(current => {
-      const next = { ...current };
-      fields.forEach(field => {
-        if (errors[field]) next[field] = errors[field];
-        else delete next[field];
-      });
-      return next;
-    });
+    fields.forEach(field => trigger(field));
     if (!isDestination) setSelectedPickupAddressId(address.id || '');
     setAddressSearchPhone('');
   };
@@ -221,11 +203,13 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
         setUnavailableRates(
           shadowfax?.available
             ? []
-            : [{
-                provider: 'Shadowfax',
-                service: 'Next Day Air',
-                reason: shadowfax?.reason || 'Not returned by the shipping API',
-              }],
+            : [
+                {
+                  provider: 'Shadowfax',
+                  service: 'Next Day Air',
+                  reason: shadowfax?.reason || 'Not returned by the shipping API',
+                },
+              ],
         );
         if (available.length) {
           setRates(available);
@@ -262,50 +246,37 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
   const update = e => {
     const { name, value, type, checked } = e.target;
     setForm(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
-    setValidationErrors(current => {
-      if (!current[name]) return current;
-      const next = { ...current };
-      delete next[name];
-      return next;
+    setValue(name, type === 'checkbox' ? checked : value, {
+      shouldValidate: true,
+      shouldDirty: true,
     });
   };
-  const next = () => {
-    const errors = {};
-    if (step === 1) {
-      if (!form.pickupName.trim()) errors.pickupName = 'Enter a pickup contact name.';
-      if (normalizePhone(form.pickupPhone).length < 8)
-        errors.pickupPhone = 'Enter a phone number with at least 8 digits.';
-      if (!/^\d{6}$/.test(form.pickupPin.trim()))
-        errors.pickupPin = 'Enter a valid 6-digit PIN code.';
-      if (form.pickupAddress.trim().length < 5)
-        errors.pickupAddress = 'Enter a pickup address with at least 5 characters.';
-      if (!form.recipient.trim()) errors.recipient = 'Enter the recipient’s name.';
-      if (normalizePhone(form.phone).length < 8)
-        errors.phone = 'Enter a phone number with at least 8 digits.';
-      if (!/^\d{6}$/.test(form.pin.trim())) errors.pin = 'Enter a valid 6-digit PIN code.';
-      if (form.address.trim().length < 5)
-        errors.address = 'Enter a delivery address with at least 5 characters.';
-    }
-    if (step === 2) {
-      for (const [name, label] of [
-        ['weight', 'Weight'],
-        ['length', 'Length'],
-        ['width', 'Width'],
-        ['height', 'Height'],
-      ]) {
-        const value = Number(form[name]);
-        if (!Number.isFinite(value) || value <= 0) errors[name] = `Enter a ${label.toLowerCase()} above 0.`;
-      }
-      if (form.payment === 'COD' && (!Number.isFinite(Number(form.cod)) || Number(form.cod) <= 0))
-        errors.cod = 'Enter an amount greater than ₹0.';
-    }
-
-    setValidationErrors(errors);
-    if (Object.keys(errors).length) {
-      const firstInvalidField = Object.keys(errors)[0];
-      window.requestAnimationFrame(() =>
-        document.querySelector(`[name="${firstInvalidField}"]`)?.focus(),
-      );
+  const next = async () => {
+    const routeFields = [
+      'pickupName',
+      'pickupPhone',
+      'pickupPin',
+      'pickupAddress',
+      'recipient',
+      'phone',
+      'pin',
+      'address',
+    ];
+    const parcelFields = [
+      'weight',
+      'length',
+      'width',
+      'height',
+      ...(form.payment === 'COD' ? ['cod'] : []),
+    ];
+    const fields = step === 1 ? routeFields : step === 2 ? parcelFields : [];
+    const valid = await trigger(fields);
+    if (!valid) {
+      const firstInvalidField = fields.find(field => getFieldState(field).error);
+      if (firstInvalidField)
+        window.requestAnimationFrame(() =>
+          document.querySelector(`[name="${firstInvalidField}"]`)?.focus(),
+        );
       return;
     }
     setStep(step + 1);
@@ -510,47 +481,53 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <Field
                       label="Contact name"
                       name="pickupName"
+                      registration={register('pickupName')}
                       value={form.pickupName}
                       onChange={update}
-                      error={validationErrors.pickupName}
+                      error={formErrors.pickupName?.message}
                       required
                     />
                     <Field
                       label="Phone number"
                       name="pickupPhone"
+                      registration={register('pickupPhone')}
                       value={form.pickupPhone}
                       onChange={update}
-                      error={validationErrors.pickupPhone}
+                      error={formErrors.pickupPhone?.message}
                       type="tel"
                       required
                     />
                     <Field
                       label="Pickup PIN code"
                       name="pickupPin"
+                      registration={register('pickupPin')}
                       value={form.pickupPin}
                       onChange={update}
-                      error={validationErrors.pickupPin}
+                      error={formErrors.pickupPin?.message}
                       inputMode="numeric"
                       required
                     />
                     <Field
                       label="City"
                       name="pickupCity"
+                      registration={register('pickupCity')}
                       value={form.pickupCity}
                       onChange={update}
                     />
                     <Field
                       label="Full address"
                       name="pickupAddress"
+                      registration={register('pickupAddress')}
                       value={form.pickupAddress}
                       onChange={update}
-                      error={validationErrors.pickupAddress}
+                      error={formErrors.pickupAddress?.message}
                       wide
                       required
                     />
                     <Field
                       label="State"
                       name="pickupState"
+                      registration={register('pickupState')}
                       value={form.pickupState}
                       onChange={update}
                     />
@@ -565,18 +542,20 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <Field
                       label="Recipient name"
                       name="recipient"
+                      registration={register('recipient')}
                       value={form.recipient}
                       onChange={update}
-                      error={validationErrors.recipient}
+                      error={formErrors.recipient?.message}
                       placeholder="e.g. Aisha Patel"
                       required
                     />
                     <Field
                       label="Phone number"
                       name="phone"
+                      registration={register('phone')}
                       value={form.phone}
                       onChange={update}
-                      error={validationErrors.phone}
+                      error={formErrors.phone?.message}
                       placeholder="10-digit number"
                       type="tel"
                       required
@@ -584,9 +563,10 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <Field
                       label="Destination PIN code"
                       name="pin"
+                      registration={register('pin')}
                       value={form.pin}
                       onChange={update}
-                      error={validationErrors.pin}
+                      error={formErrors.pin?.message}
                       placeholder="6-digit PIN"
                       inputMode="numeric"
                       required
@@ -594,6 +574,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <Field
                       label="City"
                       name="city"
+                      registration={register('city')}
                       value={form.city}
                       onChange={update}
                       placeholder="City"
@@ -601,9 +582,10 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <Field
                       label="Full address"
                       name="address"
+                      registration={register('address')}
                       value={form.address}
                       onChange={update}
-                      error={validationErrors.address}
+                      error={formErrors.address?.message}
                       placeholder="House no., street, landmark"
                       wide
                       required
@@ -611,6 +593,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                     <Field
                       label="State"
                       name="state"
+                      registration={register('state')}
                       value={form.state}
                       onChange={update}
                       placeholder="State"
@@ -618,6 +601,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                   </div>
                   <label className="whatsapp-opt-in">
                     <input
+                      {...register('whatsappOptIn')}
                       type="checkbox"
                       name="whatsappOptIn"
                       checked={form.whatsappOptIn}
@@ -659,9 +643,10 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                 <Field
                   label="Weight (grams)"
                   name="weight"
+                  registration={register('weight')}
                   value={form.weight}
                   onChange={update}
-                  error={validationErrors.weight}
+                  error={formErrors.weight?.message}
                   type="number"
                   min="0.01"
                   required
@@ -669,45 +654,55 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                 <Field
                   label="Shipment value (₹)"
                   name="value"
+                  registration={register('value')}
                   value={form.value}
                   onChange={update}
                 />
                 <Field
                   label="Length (cm)"
                   name="length"
+                  registration={register('length')}
                   value={form.length}
                   onChange={update}
-                  error={validationErrors.length}
+                  error={formErrors.length?.message}
                   type="number"
                   min="0.01"
                 />
                 <Field
                   label="Width (cm)"
                   name="width"
+                  registration={register('width')}
                   value={form.width}
                   onChange={update}
-                  error={validationErrors.width}
+                  error={formErrors.width?.message}
                   type="number"
                   min="0.01"
                 />
                 <Field
                   label="Height (cm)"
                   name="height"
+                  registration={register('height')}
                   value={form.height}
                   onChange={update}
-                  error={validationErrors.height}
+                  error={formErrors.height?.message}
                   type="number"
                   min="0.01"
                 />
                 <Field
                   label="Contents description"
                   name="description"
+                  registration={register('description')}
                   value={form.description}
                   onChange={update}
                 />
                 <label className="form-field">
                   <span>Payment type</span>
-                  <select name="payment" value={form.payment} onChange={update}>
+                  <select
+                    {...register('payment')}
+                    name="payment"
+                    value={form.payment}
+                    onChange={update}
+                  >
                     <option>Prepaid</option>
                     <option>COD</option>
                   </select>
@@ -716,9 +711,10 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                   <Field
                     label="COD amount (₹)"
                     name="cod"
+                    registration={register('cod')}
                     value={form.cod}
                     onChange={update}
-                    error={validationErrors.cod}
+                    error={formErrors.cod?.message}
                     type="number"
                     min="0.01"
                     required
@@ -798,7 +794,9 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
                       </b>
                       <span className="rate-delivery">Unavailable for this route</span>
                     </span>
-                    <span className="rate-unavailable-reason">{q.reason || 'Check the PIN codes'}</span>
+                    <span className="rate-unavailable-reason">
+                      {q.reason || 'Check the PIN codes'}
+                    </span>
                   </div>
                 ))}
               </div>

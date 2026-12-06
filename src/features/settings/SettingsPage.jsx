@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Bell, Building2, Check, LogOut, ShieldCheck, Users } from 'lucide-react';
 import { apiRequest } from '../../lib/api.js';
 import { Field, PageTitle } from '../../components/shared.jsx';
+import { passwordLinkSchema, profileFormSchema } from '../../lib/formSchemas.js';
 
 const profileFromUser = user => ({
   fullName: user.fullName || '',
@@ -13,8 +16,17 @@ const profileFromUser = user => ({
 });
 
 function SettingsPage({ user, onUser, notify, onLogoutAll }) {
-  const [profile, setProfile] = useState(() => profileFromUser(user));
-  const [password, setPassword] = useState('');
+  const {
+    register: registerProfile,
+    handleSubmit: handleProfileSubmit,
+    formState: { errors: profileValidationErrors },
+  } = useForm({ resolver: zodResolver(profileFormSchema), defaultValues: profileFromUser(user) });
+  const {
+    register: registerPassword,
+    handleSubmit: handlePasswordSubmit,
+    reset: resetPassword,
+    formState: { errors: passwordValidationErrors },
+  } = useForm({ resolver: zodResolver(passwordLinkSchema), defaultValues: { password: '' } });
   const [linkError, setLinkError] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
   const [profileBusy, setProfileBusy] = useState(false);
@@ -22,11 +34,7 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
   const [emailNotice, setEmailNotice] = useState('');
   const [verificationLink, setVerificationLink] = useState('');
 
-  const updateProfile = e =>
-    setProfile(current => ({ ...current, [e.target.name]: e.target.value }));
-
-  const saveProfile = async e => {
-    e.preventDefault();
+  const saveProfile = async values => {
     setProfileBusy(true);
     setProfileError('');
     setEmailNotice('');
@@ -36,22 +44,22 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fullName: profile.fullName,
-          businessName: profile.businessName,
-          mobile: profile.mobile,
-          businessAddress: profile.businessAddress,
-          gstin: profile.gstin,
+          fullName: values.fullName,
+          businessName: values.businessName,
+          mobile: values.mobile,
+          businessAddress: values.businessAddress,
+          gstin: values.gstin,
         }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not save your business details.');
       onUser(data.user);
 
-      if (profile.email.trim().toLowerCase() !== user.email.toLowerCase()) {
+      if (values.email.trim().toLowerCase() !== user.email.toLowerCase()) {
         const emailResponse = await apiRequest('/auth/change-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: profile.email }),
+          body: JSON.stringify({ email: values.email }),
         });
         const emailData = await emailResponse.json();
         if (!emailResponse.ok)
@@ -67,20 +75,19 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
     }
   };
 
-  const linkPassword = async e => {
-    e.preventDefault();
+  const linkPassword = async values => {
     setLinkError('');
     setLinkBusy(true);
     try {
       const response = await apiRequest('/auth/link-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password: values.password }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       onUser(data.user);
-      setPassword('');
+      resetPassword({ password: '' });
       notify('Password sign-in connected.');
     } catch (error) {
       setLinkError(error.message);
@@ -141,48 +148,40 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
               </span>
             )}
           </div>
-          <form onSubmit={saveProfile}>
+          <form onSubmit={handleProfileSubmit(saveProfile)} noValidate>
             <div className="form-grid settings-form">
               <Field
                 label="Full name"
                 name="fullName"
-                value={profile.fullName}
-                onChange={updateProfile}
+                registration={registerProfile('fullName')}
+                error={profileValidationErrors.fullName?.message}
                 required
               />
               <Field
                 label="Email address"
                 name="email"
                 type="email"
-                value={profile.email}
-                onChange={updateProfile}
+                registration={registerProfile('email')}
+                error={profileValidationErrors.email?.message}
                 required
               />
-              <Field
-                label="Mobile number"
-                name="mobile"
-                value={profile.mobile}
-                onChange={updateProfile}
-              />
+              <Field label="Mobile number" name="mobile" registration={registerProfile('mobile')} />
               <Field
                 label="Business name"
                 name="businessName"
-                value={profile.businessName}
-                onChange={updateProfile}
+                registration={registerProfile('businessName')}
               />
               <Field
                 label="Business address"
                 name="businessAddress"
-                value={profile.businessAddress}
-                onChange={updateProfile}
+                registration={registerProfile('businessAddress')}
                 wide
                 placeholder="Street, city, state, PIN code"
               />
               <Field
                 label="GSTIN (optional)"
                 name="gstin"
-                value={profile.gstin}
-                onChange={updateProfile}
+                registration={registerProfile('gstin')}
                 placeholder="15-character GSTIN"
               />
             </div>
@@ -202,7 +201,11 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
             </div>
           </form>
           {!(user.authProviders || []).includes('password') && (
-            <form className="link-password-form" onSubmit={linkPassword}>
+            <form
+              className="link-password-form"
+              onSubmit={handlePasswordSubmit(linkPassword)}
+              noValidate
+            >
               <div>
                 <b>Connect email and password sign-in</b>
                 <small>
@@ -214,13 +217,18 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
                 <input
                   type="password"
                   autoComplete="new-password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
+                  {...registerPassword('password')}
+                  aria-invalid={passwordValidationErrors.password ? 'true' : undefined}
                   minLength={10}
                   maxLength={128}
                   placeholder="At least 10 characters"
                   required
                 />
+                {passwordValidationErrors.password && (
+                  <small className="form-field-error" role="alert">
+                    {passwordValidationErrors.password.message}
+                  </small>
+                )}
               </label>
               {linkError && <div className="auth-alert error">{linkError}</div>}
               <button className="button-secondary" type="submit" disabled={linkBusy}>

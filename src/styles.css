@@ -2922,6 +2922,9 @@ button:disabled {
   color: #92939e;
   font-weight: 400;
 }
+.auth-label .form-field-error {
+  color: #b6404a;
+}
 .auth-two-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;

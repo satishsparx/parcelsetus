@@ -12,10 +12,13 @@
     "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"*.{js,json,html,md}\""
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.6"
+    "react-hook-form": "^7.93.0",
+    "react-router-dom": "^6.30.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

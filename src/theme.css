@@ -272,6 +272,9 @@
 :root[data-theme='dark'] .form-field-error {
   color: #ff9da3;
 }
+:root[data-theme='dark'] .auth-label .form-field-error {
+  color: #ff9da3;
+}
 
 :root[data-theme='dark'] .form-field > span,
 :root[data-theme='dark'] .auth-label > input::placeholder {

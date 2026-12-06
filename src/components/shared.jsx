@@ -152,6 +152,7 @@ export function Field({
   type = 'text',
   inputMode,
   min,
+  registration,
 }) {
   return (
     <label className={`form-field ${wide ? 'wide' : ''} ${error ? 'has-error' : ''}`}>
@@ -160,10 +161,11 @@ export function Field({
         {required && <i>*</i>}
       </span>
       <input
+        {...registration}
         type={type}
         name={name}
         value={value}
-        onChange={onChange}
+        onChange={onChange || registration?.onChange}
         placeholder={placeholder}
         required={required}
         inputMode={inputMode}

@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { createPortal } from 'react-dom';
 import { ArrowRight, MapPin, Pencil, Plus, ShieldCheck, Trash2, X } from 'lucide-react';
 import { apiRequest } from '../../lib/api.js';
 import { Field, PageTitle } from '../../components/shared.jsx';
+import { addressFormSchema } from '../../lib/formSchemas.js';
 
 const emptyForm = () => ({
   label: '',
@@ -17,50 +20,37 @@ const emptyForm = () => ({
 
 function AddressBook({ addresses, setAddresses, notify }) {
   const [show, setShow] = useState(false);
-  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors: validationErrors },
+  } = useForm({
+    resolver: zodResolver(addressFormSchema),
+    defaultValues: emptyForm(),
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [validationErrors, setValidationErrors] = useState({});
-  const updateField = event => {
-    const { name, value } = event.target;
-    setForm(current => ({ ...current, [name]: value }));
-    setValidationErrors(current => {
-      if (!current[name]) return current;
-      const next = { ...current };
-      delete next[name];
-      return next;
-    });
-  };
-  const save = async e => {
-    e.preventDefault();
-    const errors = {};
-    if (!form.label.trim()) errors.label = 'Enter a label for this address.';
-    if (!form.contactName.trim()) errors.contactName = 'Enter a contact name.';
-    if (!/^\d{6}$/.test(form.pin.trim())) errors.pin = 'Enter a valid 6-digit PIN code.';
-    if (form.address.trim().length < 5) errors.address = 'Enter a full address.';
-    setValidationErrors(errors);
-    if (Object.keys(errors).length) {
-      document.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
-      return;
-    }
+  const save = async values => {
     const input = {
-      label: form.label,
-      contactName: form.contactName,
-      phone: form.phone,
-      address: form.address,
-      pin: form.pin,
-      city: form.city,
-      state: form.state,
+      label: values.label,
+      contactName: values.contactName,
+      phone: values.phone,
+      address: values.address,
+      pin: values.pin,
+      city: values.city,
+      state: values.state,
       type: 'Pickup',
-      default: form.default || addresses.length === 0,
+      default: values.default || addresses.length === 0,
     };
     setBusy(true);
     setError('');
     try {
       const response = await apiRequest(
-        `/addresses${form.id ? `/${encodeURIComponent(form.id)}` : ''}`,
+        `/addresses${editingId ? `/${encodeURIComponent(editingId)}` : ''}`,
         {
-          method: form.id ? 'PUT' : 'POST',
+          method: editingId ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(input),
         },
@@ -68,14 +58,14 @@ function AddressBook({ addresses, setAddresses, notify }) {
       const data = response.status === 204 ? null : await response.json();
       if (!response.ok) throw new Error(data?.error || 'Could not save this address.');
       setAddresses(current =>
-        form.id
+        editingId
           ? current.map(address => (address.id === data.id ? data : address))
           : [data, ...current],
       );
-      setForm(emptyForm());
-      setValidationErrors({});
+      reset(emptyForm());
+      setEditingId('');
       setShow(false);
-      notify(form.id ? 'Pickup address updated.' : 'Address saved to your address book.');
+      notify(editingId ? 'Pickup address updated.' : 'Address saved to your address book.');
     } catch (saveError) {
       setError(saveError.message || 'Could not save this address.');
     } finally {
@@ -83,8 +73,8 @@ function AddressBook({ addresses, setAddresses, notify }) {
     }
   };
   const edit = address => {
-    setForm({
-      id: address.id,
+    setEditingId(address.id);
+    reset({
       label: address.label,
       contactName: address.contactName,
       phone: address.phone || '',
@@ -95,7 +85,6 @@ function AddressBook({ addresses, setAddresses, notify }) {
       default: Boolean(address.default),
     });
     setError('');
-    setValidationErrors({});
     setShow(true);
   };
   const remove = async address => {
@@ -114,9 +103,9 @@ function AddressBook({ addresses, setAddresses, notify }) {
     }
   };
   const addNew = () => {
-    setForm(emptyForm());
+    setEditingId('');
+    reset(emptyForm());
     setError('');
-    setValidationErrors({});
     setShow(true);
   };
   return (
@@ -194,82 +183,63 @@ function AddressBook({ addresses, setAddresses, notify }) {
               <div className="modal-head">
                 <div>
                   <div className="eyebrow">ADDRESS BOOK</div>
-                  <h2>{form.id ? 'Edit pickup address' : 'Add a new address'}</h2>
+                  <h2>{editingId ? 'Edit pickup address' : 'Add a new address'}</h2>
                   <p>Save a location for quicker bookings.</p>
                 </div>
                 <button
                   className="modal-close"
                   onClick={() => {
                     setShow(false);
-                    setForm(emptyForm());
-                    setValidationErrors({});
+                    setEditingId('');
+                    reset(emptyForm());
                     setError('');
                   }}
                 >
                   <X size={18} />
                 </button>
               </div>
-              <form className="form-grid" onSubmit={save} noValidate>
+              <form className="form-grid" onSubmit={handleSubmit(save)} noValidate>
                 <Field
                   label="Address label"
                   name="label"
-                  value={form.label}
-                  onChange={updateField}
-                  error={validationErrors.label}
+                  registration={register('label')}
+                  error={validationErrors.label?.message}
                   placeholder="e.g. Main warehouse"
                   required
                 />
                 <Field
                   label="Contact name"
                   name="contactName"
-                  value={form.contactName}
-                  onChange={updateField}
-                  error={validationErrors.contactName}
+                  registration={register('contactName')}
+                  error={validationErrors.contactName?.message}
                   required
                 />
                 <Field
                   label="Phone number"
                   name="phone"
-                  value={form.phone}
-                  onChange={updateField}
+                  registration={register('phone')}
                   type="tel"
                 />
                 <Field
                   label="PIN code"
                   name="pin"
-                  value={form.pin}
-                  onChange={updateField}
-                  error={validationErrors.pin}
+                  registration={register('pin')}
+                  error={validationErrors.pin?.message}
                   inputMode="numeric"
                   required
                 />
                 <Field
                   label="Full address"
                   name="address"
-                  value={form.address}
-                  onChange={updateField}
-                  error={validationErrors.address}
+                  registration={register('address')}
+                  error={validationErrors.address?.message}
                   wide
                   required
                 />
-                <Field
-                  label="City"
-                  name="city"
-                  value={form.city}
-                  onChange={updateField}
-                />
-                <Field
-                  label="State"
-                  name="state"
-                  value={form.state}
-                  onChange={updateField}
-                />
+                <Field label="City" name="city" registration={register('city')} />
+                <Field label="State" name="state" registration={register('state')} />
                 <label className="default-address-check">
-                  <input
-                    type="checkbox"
-                    checked={form.default}
-                    onChange={e => setForm({ ...form, default: e.target.checked })}
-                  />
+                  <input type="checkbox" {...register('default')} />
                   Set as default pickup address
                 </label>
                 {error && <div className="auth-alert error address-form-error">{error}</div>}
@@ -279,7 +249,8 @@ function AddressBook({ addresses, setAddresses, notify }) {
                     type="button"
                     onClick={() => {
                       setShow(false);
-                      setForm(emptyForm());
+                      setEditingId('');
+                      reset(emptyForm());
                       setError('');
                     }}
                   >
