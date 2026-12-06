@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, MapPin, Pencil, Plus, ShieldCheck, Trash2, X } from 'lucide-react';
-import API from '../../lib/api.js';
-import { apiFetch } from '../../lib/apiFetch.js';
+import { apiRequest } from '../../lib/api.js';
 import { Field, PageTitle } from '../../components/shared.jsx';
 
 const emptyForm = () => ({
@@ -41,11 +40,10 @@ function AddressBook({ addresses, setAddresses, notify }) {
     setBusy(true);
     setError('');
     try {
-      const response = await apiFetch(
-        `${API}/addresses${form.id ? `/${encodeURIComponent(form.id)}` : ''}`,
+      const response = await apiRequest(
+        `/addresses${form.id ? `/${encodeURIComponent(form.id)}` : ''}`,
         {
           method: form.id ? 'PUT' : 'POST',
-          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(input),
         },
@@ -83,9 +81,8 @@ function AddressBook({ addresses, setAddresses, notify }) {
   };
   const remove = async address => {
     try {
-      const response = await apiFetch(`${API}/addresses/${encodeURIComponent(address.id)}`, {
+      const response = await apiRequest(`/addresses/${encodeURIComponent(address.id)}`, {
         method: 'DELETE',
-        credentials: 'include',
       });
       if (!response.ok) {
         const data = await response.json();

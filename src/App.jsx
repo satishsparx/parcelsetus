@@ -11,8 +11,7 @@ import WorkspaceLayout from './app/components/WorkspaceLayout.jsx';
 import useAuthentication from './app/hooks/useAuthentication.js';
 import useToast from './app/hooks/useToast.js';
 import useWorkspaceData from './app/hooks/useWorkspaceData.js';
-import API from './lib/api.js';
-import { apiFetch } from './lib/apiFetch.js';
+import { apiRequest } from './lib/api.js';
 
 function App() {
   const location = useLocation();
@@ -42,9 +41,8 @@ function App() {
 
   const logout = async (all = false) => {
     try {
-      const response = await apiFetch(`${API}/auth/${all ? 'logout-all' : 'logout'}`, {
+      const response = await apiRequest(`/auth/${all ? 'logout-all' : 'logout'}`, {
         method: 'POST',
-        credentials: 'include',
       });
       if (!response.ok) throw new Error('Sign out could not be completed. Please try again.');
     } catch (error) {

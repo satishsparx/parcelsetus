@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import API from '../../lib/api.js';
-import { apiFetch } from '../../lib/apiFetch.js';
+import { apiRequest } from '../../lib/api.js';
 import useToast from './useToast.js';
 
 export default function useWorkspaceData(auth, pathname) {
@@ -52,7 +51,7 @@ export default function useWorkspaceData(auth, pathname) {
         return;
 
       pendingRequests.current.add(requestKey);
-      apiFetch(`${API}/${resource}`, { credentials: 'include' })
+      apiRequest(`/${resource}`)
         .then(response => {
           if (!response.ok) throw new Error(`Could not load ${resource}.`);
           return response.json();

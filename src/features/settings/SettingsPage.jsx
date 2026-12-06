@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Bell, Building2, Check, LogOut, ShieldCheck, Users } from 'lucide-react';
-import API from '../../lib/api.js';
-import { apiFetch } from '../../lib/apiFetch.js';
+import { apiRequest } from '../../lib/api.js';
 import { Field, PageTitle } from '../../components/shared.jsx';
 
 const profileFromUser = user => ({
@@ -33,9 +32,8 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
     setEmailNotice('');
     setVerificationLink('');
     try {
-      const response = await apiFetch(`${API}/profile`, {
+      const response = await apiRequest('/profile', {
         method: 'PATCH',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: profile.fullName,
@@ -50,9 +48,8 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
       onUser(data.user);
 
       if (profile.email.trim().toLowerCase() !== user.email.toLowerCase()) {
-        const emailResponse = await apiFetch(`${API}/auth/change-email`, {
+        const emailResponse = await apiRequest('/auth/change-email', {
           method: 'POST',
-          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: profile.email }),
         });
@@ -75,9 +72,8 @@ function SettingsPage({ user, onUser, notify, onLogoutAll }) {
     setLinkError('');
     setLinkBusy(true);
     try {
-      const response = await apiFetch(`${API}/auth/link-password`, {
+      const response = await apiRequest('/auth/link-password', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       });

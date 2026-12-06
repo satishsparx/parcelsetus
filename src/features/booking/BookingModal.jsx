@@ -10,8 +10,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import API from '../../lib/api.js';
-import { apiFetch } from '../../lib/apiFetch.js';
+import { apiRequest } from '../../lib/api.js';
 import { seedQuotes } from '../../data/carrierQuotes.js';
 import { Field, ReviewBlock } from '../../components/shared.jsx';
 import { providerLetter, providerTone } from '../../lib/carriers.js';
@@ -147,9 +146,8 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
   useEffect(() => {
     if (step !== 3) return;
     let live = true;
-    apiFetch(`${API}/rates`, {
+    apiRequest('/rates', {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         pickupPin: form.pickupPin,
@@ -269,9 +267,8 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
     try {
       if (!provider.quoteId)
         throw new Error('Choose a live courier quote before continuing to payment.');
-      const orderResponse = await apiFetch(`${API}/payments/razorpay/order`, {
+      const orderResponse = await apiRequest('/payments/razorpay/order', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           quoteId: provider.quoteId,
@@ -334,9 +331,8 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
         handler: async response => {
           setBusy(true);
           try {
-            const verifyResponse = await apiFetch(`${API}/payments/razorpay/verify`, {
+            const verifyResponse = await apiRequest('/payments/razorpay/verify', {
               method: 'POST',
-              credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(response),
             });

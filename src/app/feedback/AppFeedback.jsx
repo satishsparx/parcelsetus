@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { AlertCircle, Check, X } from 'lucide-react';
-import { getApiRequestCount, subscribeToApiRequests } from '../../lib/apiFetch.js';
+import { getApiRequestCount, subscribeToApiRequests } from '../../lib/api.js';
 
 const FeedbackContext = createContext(null);
 
