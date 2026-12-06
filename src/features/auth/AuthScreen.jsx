@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import API from '../../lib/api.js';
+import { apiFetch } from '../../lib/apiFetch.js';
 import BrandMark from '../../components/BrandMark.jsx';
 import ThemeSelector from '../../app/theme/ThemeSelector.jsx';
 function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome }) {
@@ -44,7 +45,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
           setError('');
           const current = formRef.current;
           try {
-            const r = await fetch(`${API}/auth/google`, {
+            const r = await apiFetch(`${API}/auth/google`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
@@ -127,7 +128,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
       body = { token, password: form.password };
     }
     try {
-      const response = await fetch(`${API}/auth/${endpoint}`, {
+      const response = await apiFetch(`${API}/auth/${endpoint}`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -170,7 +171,7 @@ function AuthScreen({ view, setView, token, message, setMessage, onAuth, onHome 
   const resend = async () => {
     setError('');
     try {
-      const r = await fetch(`${API}/auth/resend-verification`, {
+      const r = await apiFetch(`${API}/auth/resend-verification`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

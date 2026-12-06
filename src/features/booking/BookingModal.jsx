@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import API from '../../lib/api.js';
+import { apiFetch } from '../../lib/apiFetch.js';
 import { seedQuotes } from '../../data/carrierQuotes.js';
 import { Field, ReviewBlock } from '../../components/shared.jsx';
 import { providerLetter, providerTone } from '../../lib/carriers.js';
@@ -41,7 +42,7 @@ const normalizePhone = value => {
   return digits;
 };
 
-function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
+function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [] }) {
   const preferredPickup = addresses.find(address => address.default) || addresses[0] || {};
   const [step, setStep] = useState(1),
     [selected, setSelected] = useState(null),
@@ -146,7 +147,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
   useEffect(() => {
     if (step !== 3) return;
     let live = true;
-    fetch(`${API}/rates`, {
+    apiFetch(`${API}/rates`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -241,8 +242,9 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
         form.address.trim().length < 5 ||
         !/^\d{6}$/.test(form.pin))
     ) {
-      alert(
+      notify(
         'Enter phone numbers with at least 8 digits, addresses with at least 5 characters, and valid 6-digit PIN codes.',
+        'error',
       );
       return;
     }
@@ -250,11 +252,11 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
       step === 2 &&
       (!Number(form.weight) || !Number(form.length) || !Number(form.width) || !Number(form.height))
     ) {
-      alert('Enter valid weight and dimensions.');
+      notify('Enter valid weight and dimensions.', 'error');
       return;
     }
     if (step === 2 && form.payment === 'COD' && (!Number(form.cod) || Number(form.cod) <= 0)) {
-      alert('Enter the amount the recipient will pay to the courier.');
+      notify('Enter the amount the recipient will pay to the courier.', 'error');
       return;
     }
     setStep(step + 1);
@@ -267,7 +269,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
     try {
       if (!provider.quoteId)
         throw new Error('Choose a live courier quote before continuing to payment.');
-      const orderResponse = await fetch(`${API}/payments/razorpay/order`, {
+      const orderResponse = await apiFetch(`${API}/payments/razorpay/order`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -332,7 +334,7 @@ function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
         handler: async response => {
           setBusy(true);
           try {
-            const verifyResponse = await fetch(`${API}/payments/razorpay/verify`, {
+            const verifyResponse = await apiFetch(`${API}/payments/razorpay/verify`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },

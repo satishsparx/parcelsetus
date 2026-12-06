@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import AuthScreen from './features/auth/AuthScreen.jsx';
-import BrandMark from './components/BrandMark.jsx';
 import LandingPage from './features/landing/LandingPage.jsx';
 import Dashboard from './features/dashboard/Dashboard.jsx';
 import Shipments from './features/shipments/Shipments.jsx';
@@ -13,6 +12,7 @@ import useAuthentication from './app/hooks/useAuthentication.js';
 import useToast from './app/hooks/useToast.js';
 import useWorkspaceData from './app/hooks/useWorkspaceData.js';
 import API from './lib/api.js';
+import { apiFetch } from './lib/apiFetch.js';
 
 function App() {
   const location = useLocation();
@@ -20,19 +20,12 @@ function App() {
   const authState = useAuthentication(navigate, location.pathname);
   const { auth, setAuth, authView, setAuthView, authToken, authMessage, setAuthMessage } =
     authState;
-  const { toast, setToast, notify } = useToast();
+  const { notify } = useToast();
   const workspaceData = useWorkspaceData(auth, location.pathname);
   const [mobileNav, setMobileNav] = useState(false);
   const bookingOpen = location.pathname === '/book';
 
-  if (auth === undefined) {
-    return (
-      <div className="auth-loading">
-        <BrandMark />
-        <span>Loading your workspace…</span>
-      </div>
-    );
-  }
+  if (auth === undefined) return null;
 
   const go = label => {
     const paths = {
@@ -49,13 +42,13 @@ function App() {
 
   const logout = async (all = false) => {
     try {
-      const response = await fetch(`${API}/auth/${all ? 'logout-all' : 'logout'}`, {
+      const response = await apiFetch(`${API}/auth/${all ? 'logout-all' : 'logout'}`, {
         method: 'POST',
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Sign out could not be completed. Please try again.');
     } catch (error) {
-      notify(error.message || 'Sign out could not be completed. Please try again.');
+      notify(error.message || 'Sign out could not be completed. Please try again.', 'error');
       return;
     }
     setAuth(null);
@@ -80,6 +73,7 @@ function App() {
   const handleAuth = user => {
     setAuth(user);
     navigate('/dashboard', { replace: true });
+    notify('Signed in successfully.');
   };
   const authScreen = view => (
     <AuthScreen
@@ -117,6 +111,7 @@ function App() {
   };
 
   const workspacePage = (title, content) => {
+    if (auth === undefined) return null;
     if (!auth) return <Navigate to="/sign-in" replace />;
     return (
       <WorkspaceLayout
@@ -136,8 +131,7 @@ function App() {
         onBooked={onBooked}
         tracking={workspaceData.tracking}
         onCloseTracking={() => workspaceData.setTracking(null)}
-        toast={toast}
-        onClearToast={() => setToast('')}
+        notify={notify}
       >
         {content}
       </WorkspaceLayout>

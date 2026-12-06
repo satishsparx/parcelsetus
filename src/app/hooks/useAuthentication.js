@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import API from '../../lib/api.js';
+import { apiFetch } from '../../lib/apiFetch.js';
 
 const workspacePaths = [
   '/dashboard',
@@ -36,7 +37,7 @@ export default function useAuthentication(navigate, pathname) {
     const changeEmail = params.get('changeEmail');
 
     if (verify) {
-      fetch(`${API}/auth/verify-email`, {
+      apiFetch(`${API}/auth/verify-email`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -63,7 +64,7 @@ export default function useAuthentication(navigate, pathname) {
     }
 
     if (changeEmail) {
-      fetch(`${API}/auth/verify-email-change`, {
+      apiFetch(`${API}/auth/verify-email-change`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -79,7 +80,7 @@ export default function useAuthentication(navigate, pathname) {
             return;
           }
 
-          const current = await fetch(`${API}/auth/me`, { credentials: 'include' }).catch(
+          const current = await apiFetch(`${API}/auth/me`, { credentials: 'include' }).catch(
             () => null,
           );
           const currentData = current?.ok ? await current.json() : null;
@@ -108,7 +109,7 @@ export default function useAuthentication(navigate, pathname) {
     if (auth || sessionLookupStarted.current) return;
 
     sessionLookupStarted.current = true;
-    fetch(`${API}/auth/me`, { credentials: 'include' })
+    apiFetch(`${API}/auth/me`, { credentials: 'include' })
       .then(response => (response.ok ? response.json() : null))
       .then(data => setAuth(data?.user || null))
       .catch(() => setAuth(null));

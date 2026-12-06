@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, MapPin, Pencil, Plus, ShieldCheck, Trash2, X } from 'lucide-react';
 import API from '../../lib/api.js';
+import { apiFetch } from '../../lib/apiFetch.js';
 import { Field, PageTitle } from '../../components/shared.jsx';
 
 const emptyForm = () => ({
@@ -23,7 +24,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
   const save = async e => {
     e.preventDefault();
     if (!form.label || !form.contactName || !/^\d{6}$/.test(form.pin) || !form.address) {
-      notify('Add a name, full address, and valid 6-digit PIN.');
+      notify('Add a name, full address, and valid 6-digit PIN.', 'error');
       return;
     }
     const input = {
@@ -40,7 +41,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
     setBusy(true);
     setError('');
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API}/addresses${form.id ? `/${encodeURIComponent(form.id)}` : ''}`,
         {
           method: form.id ? 'PUT' : 'POST',
@@ -82,7 +83,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
   };
   const remove = async address => {
     try {
-      const response = await fetch(`${API}/addresses/${encodeURIComponent(address.id)}`, {
+      const response = await apiFetch(`${API}/addresses/${encodeURIComponent(address.id)}`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -93,7 +94,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
       setAddresses(current => current.filter(item => item.id !== address.id));
       notify('Address removed.');
     } catch (removeError) {
-      notify(removeError.message || 'Could not remove this address.');
+      notify(removeError.message || 'Could not remove this address.', 'error');
     }
   };
   const addNew = () => {

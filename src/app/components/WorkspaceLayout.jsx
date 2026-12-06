@@ -1,4 +1,3 @@
-import { Check, X } from 'lucide-react';
 import BookingModal from '../../features/booking/BookingModal.jsx';
 import TrackingModal from '../../features/shipments/TrackingModal.jsx';
 import WorkspaceHeader from './WorkspaceHeader.jsx';
@@ -22,8 +21,7 @@ export default function WorkspaceLayout({
   onBooked,
   tracking,
   onCloseTracking,
-  toast,
-  onClearToast,
+  notify,
 }) {
   return (
     <div className="app-shell">
@@ -54,18 +52,10 @@ export default function WorkspaceLayout({
           addresses={addresses}
           shipments={shipments}
           onBooked={onBooked}
+          notify={notify}
         />
       )}
       {tracking && <TrackingModal shipment={tracking} onClose={onCloseTracking} />}
-      {toast && (
-        <div className="toast">
-          <Check size={16} />
-          {toast}
-          <button onClick={onClearToast} aria-label="Dismiss notification">
-            <X size={14} />
-          </button>
-        </div>
-      )}
     </div>
   );
 }

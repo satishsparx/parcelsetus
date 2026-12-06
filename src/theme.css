@@ -440,6 +440,12 @@
   color: #22232d;
 }
 
+:root[data-theme='dark'] .app-loading-card {
+  border-color: #383747;
+  background: #20212c;
+  color: #f0eef8;
+}
+
 :root[data-theme='dark'] .toast button {
   color: #62636e;
 }

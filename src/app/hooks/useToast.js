@@ -1,11 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useAppFeedback } from '../feedback/AppFeedback.jsx';
 
 export default function useToast() {
-  const [toast, setToast] = useState('');
-  const notify = useCallback(message => {
-    setToast(message);
-    window.setTimeout(() => setToast(''), 3200);
-  }, []);
-
-  return { toast, setToast, notify };
+  return useAppFeedback();
 }

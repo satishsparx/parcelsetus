@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import API from '../../lib/api.js';
+import { apiFetch } from '../../lib/apiFetch.js';
+import useToast from './useToast.js';
 
 export default function useWorkspaceData(auth, pathname) {
+  const { notify } = useToast();
   const [shipments, setShipments] = useState([]);
   const [shipmentsLoaded, setShipmentsLoaded] = useState(false);
   const [addresses, setAddresses] = useState([]);
@@ -49,14 +52,26 @@ export default function useWorkspaceData(auth, pathname) {
         return;
 
       pendingRequests.current.add(requestKey);
-      fetch(`${API}/${resource}`, { credentials: 'include' })
-        .then(response => (response.ok ? response.json() : null))
+      apiFetch(`${API}/${resource}`, { credentials: 'include' })
+        .then(response => {
+          if (!response.ok) throw new Error(`Could not load ${resource}.`);
+          return response.json();
+        })
         .then(data => {
           if (activeUserId.current !== userId || !Array.isArray(data)) return;
           setter(data);
           setLoaded(true);
         })
-        .catch(() => {})
+        .catch(() => {
+          if (activeUserId.current === userId) {
+            const labels = {
+              shipments: 'shipments',
+              addresses: 'saved addresses',
+              payments: 'payment history',
+            };
+            notify(`Could not load ${labels[resource]}. Please try again.`, 'error');
+          }
+        })
         .finally(() => {
           pendingRequests.current.delete(requestKey);
           if (resource === 'addresses' && activeUserId.current === userId) setLoaded(true);
@@ -72,6 +87,7 @@ export default function useWorkspaceData(auth, pathname) {
     shipmentsLoaded,
     addressesLoaded,
     paymentsLoaded,
+    notify,
   ]);
 
   const visibleShipments = useMemo(
