@@ -168,6 +168,10 @@
   background: #1a1b25;
 }
 
+:root[data-theme='dark'] .step-item {
+  color: #b8b7c5;
+}
+
 :root[data-theme='dark'] .brand,
 :root[data-theme='dark'] .workspace-copy b,
 :root[data-theme='dark'] .profile-copy b,
@@ -284,6 +288,31 @@
 :root[data-theme='dark'] .ship-table th {
   background: #20212b;
   color: #a6a6b5;
+}
+
+:root[data-theme='dark'] .status.delivered {
+  background: #1f3a32;
+  color: #8fdbb9;
+}
+
+:root[data-theme='dark'] .status.transit {
+  background: #302a4c;
+  color: #c5baff;
+}
+
+:root[data-theme='dark'] .status.pending {
+  background: #40351f;
+  color: #e3bd70;
+}
+
+:root[data-theme='dark'] .status.out {
+  background: #20384c;
+  color: #a3cdf5;
+}
+
+:root[data-theme='dark'] .status.exception {
+  background: #452b2b;
+  color: #f0a39a;
 }
 
 :root[data-theme='dark'] .shipment-summary,

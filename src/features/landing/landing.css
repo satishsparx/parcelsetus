@@ -1440,8 +1440,9 @@
   }
 
   .auth-home-link {
-    top: 19px;
-    right: 19px;
+    top: 16px;
+    right: 58px;
+    white-space: nowrap;
   }
 }
 
