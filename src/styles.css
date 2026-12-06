@@ -84,8 +84,8 @@ button:disabled {
   line-height: 1;
 }
 .brand-light {
-  font-weight: 500;
-  color: #838390;
+  font-weight: 800;
+  color: #6b42e8;
 }
 .sidebar-close {
   display: none;
@@ -2639,8 +2639,8 @@ button:disabled {
 }
 .auth-brand > span > span,
 .auth-mobile-brand b > span {
-  font-weight: 500;
-  color: #bcb1f5;
+  font-weight: 800;
+  color: #6b42e8;
 }
 .auth-visual-copy {
   margin: auto 0;
@@ -3697,8 +3697,8 @@ button:disabled {
     letter-spacing: -0.8px;
   }
   .auth-mobile-brand b span {
-    color: #8f8e99;
-    font-weight: 500;
+    color: #6b42e8;
+    font-weight: 800;
   }
   .auth-card {
     width: min(100%, 430px);

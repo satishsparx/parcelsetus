@@ -524,6 +524,13 @@
   color: #eeedf5;
 }
 
+:root[data-theme='dark'] .brand-light,
+:root[data-theme='dark'] .auth-brand > span > span,
+:root[data-theme='dark'] .auth-mobile-brand b > span,
+:root[data-theme='dark'] .landing-brand-word span {
+  color: #a887ff;
+}
+
 :root[data-theme='dark'] .modal-backdrop {
   background: #080910b8;
 }
@@ -606,8 +613,7 @@
   border-color: #30313e;
 }
 
-:root[data-theme='dark'] .intro-content h2 span,
-:root[data-theme='dark'] .landing-brand-word span {
+:root[data-theme='dark'] .intro-content h2 span {
   color: #aaaab8;
 }
 
@@ -656,6 +662,10 @@
 
 :root[data-theme='dark'] .landing-footer {
   border-color: #30313e;
+}
+
+:root[data-theme='dark'] .landing-footer .landing-brand-word {
+  color: #eeedf5;
 }
 
 :root[data-theme='dark'] .theme-trigger {

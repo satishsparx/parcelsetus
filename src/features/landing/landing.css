@@ -67,8 +67,8 @@
 }
 
 .landing-brand-word span {
-  color: #8b938c;
-  font-weight: 600;
+  color: #6b42e8;
+  font-weight: 800;
 }
 
 .landing-nav,
@@ -988,7 +988,12 @@
 }
 
 .landing-footer .landing-brand-word {
+  color: #202238;
   font-size: 17px;
+}
+
+.landing-footer .landing-brand-word span {
+  color: #6b42e8;
 }
 
 .landing-footer > span {
