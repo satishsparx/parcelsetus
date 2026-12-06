@@ -41,7 +41,7 @@ const normalizePhone = value => {
   return digits;
 };
 
-function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [] }) {
+function BookingModal({ onClose, onBooked, addresses = [], shipments = [] }) {
   const preferredPickup = addresses.find(address => address.default) || addresses[0] || {};
   const [step, setStep] = useState(1),
     [selected, setSelected] = useState(null),
@@ -79,6 +79,7 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
       cod: '',
       whatsappOptIn: false,
     });
+  const [validationErrors, setValidationErrors] = useState({});
   const [selectedPickupAddressId, setSelectedPickupAddressId] = useState(preferredPickup.id || '');
   const addressOptions = [
     ...addresses.map(address => ({ ...address, source: address.label || 'Saved address' })),
@@ -119,27 +120,62 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
       ? addressOptions.filter(address => normalizePhone(address.phone).includes(searchDigits))
       : [];
   const applyAddressToForm = (address, isDestination) => {
-    setForm(current =>
-      isDestination
-        ? {
-            ...current,
-            recipient: address.contactName || '',
-            phone: address.phone || '',
-            address: address.address || '',
-            pin: address.pin || '',
-            city: address.city || '',
-            state: address.state || '',
-          }
-        : {
-            ...current,
-            pickupName: address.contactName || address.name || address.label || '',
-            pickupPhone: address.phone || '',
-            pickupAddress: address.address || '',
-            pickupPin: address.pin || '',
-            pickupCity: address.city || '',
-            pickupState: address.state || '',
-          },
-    );
+    const values = isDestination
+      ? {
+          recipient: address.contactName || '',
+          phone: address.phone || '',
+          address: address.address || '',
+          pin: address.pin || '',
+          city: address.city || '',
+          state: address.state || '',
+        }
+      : {
+          pickupName: address.contactName || address.name || address.label || '',
+          pickupPhone: address.phone || '',
+          pickupAddress: address.address || '',
+          pickupPin: address.pin || '',
+          pickupCity: address.city || '',
+          pickupState: address.state || '',
+        };
+    setForm(current => ({ ...current, ...values }));
+    const fields = isDestination
+      ? ['recipient', 'phone', 'address', 'pin']
+      : ['pickupName', 'pickupPhone', 'pickupAddress', 'pickupPin'];
+    const errors = isDestination
+      ? {
+          recipient: values.recipient.trim() ? '' : 'Enter the recipient’s name.',
+          phone:
+            normalizePhone(values.phone).length >= 8
+              ? ''
+              : 'Enter a phone number with at least 8 digits.',
+          address:
+            values.address.trim().length >= 5
+              ? ''
+              : 'Enter a delivery address with at least 5 characters.',
+          pin: /^\d{6}$/.test(String(values.pin).trim()) ? '' : 'Enter a valid 6-digit PIN code.',
+        }
+      : {
+          pickupName: values.pickupName.trim() ? '' : 'Enter a pickup contact name.',
+          pickupPhone:
+            normalizePhone(values.pickupPhone).length >= 8
+              ? ''
+              : 'Enter a phone number with at least 8 digits.',
+          pickupAddress:
+            values.pickupAddress.trim().length >= 5
+              ? ''
+              : 'Enter a pickup address with at least 5 characters.',
+          pickupPin: /^\d{6}$/.test(String(values.pickupPin).trim())
+            ? ''
+            : 'Enter a valid 6-digit PIN code.',
+        };
+    setValidationErrors(current => {
+      const next = { ...current };
+      fields.forEach(field => {
+        if (errors[field]) next[field] = errors[field];
+        else delete next[field];
+      });
+      return next;
+    });
     if (!isDestination) setSelectedPickupAddressId(address.id || '');
     setAddressSearchPhone('');
   };
@@ -223,38 +259,53 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
     form.height,
     form.payment,
   ]);
-  const update = e =>
-    setForm({
-      ...form,
-      [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value,
+  const update = e => {
+    const { name, value, type, checked } = e.target;
+    setForm(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
+    setValidationErrors(current => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
     });
+  };
   const next = () => {
-    if (
-      step === 1 &&
-      (!form.pickupName ||
-        form.pickupPhone.trim().length < 8 ||
-        form.pickupAddress.trim().length < 5 ||
-        !/^\d{6}$/.test(form.pickupPin) ||
-        !form.recipient ||
-        form.phone.trim().length < 8 ||
-        form.address.trim().length < 5 ||
-        !/^\d{6}$/.test(form.pin))
-    ) {
-      notify(
-        'Enter phone numbers with at least 8 digits, addresses with at least 5 characters, and valid 6-digit PIN codes.',
-        'error',
+    const errors = {};
+    if (step === 1) {
+      if (!form.pickupName.trim()) errors.pickupName = 'Enter a pickup contact name.';
+      if (normalizePhone(form.pickupPhone).length < 8)
+        errors.pickupPhone = 'Enter a phone number with at least 8 digits.';
+      if (!/^\d{6}$/.test(form.pickupPin.trim()))
+        errors.pickupPin = 'Enter a valid 6-digit PIN code.';
+      if (form.pickupAddress.trim().length < 5)
+        errors.pickupAddress = 'Enter a pickup address with at least 5 characters.';
+      if (!form.recipient.trim()) errors.recipient = 'Enter the recipient’s name.';
+      if (normalizePhone(form.phone).length < 8)
+        errors.phone = 'Enter a phone number with at least 8 digits.';
+      if (!/^\d{6}$/.test(form.pin.trim())) errors.pin = 'Enter a valid 6-digit PIN code.';
+      if (form.address.trim().length < 5)
+        errors.address = 'Enter a delivery address with at least 5 characters.';
+    }
+    if (step === 2) {
+      for (const [name, label] of [
+        ['weight', 'Weight'],
+        ['length', 'Length'],
+        ['width', 'Width'],
+        ['height', 'Height'],
+      ]) {
+        const value = Number(form[name]);
+        if (!Number.isFinite(value) || value <= 0) errors[name] = `Enter a ${label.toLowerCase()} above 0.`;
+      }
+      if (form.payment === 'COD' && (!Number.isFinite(Number(form.cod)) || Number(form.cod) <= 0))
+        errors.cod = 'Enter an amount greater than ₹0.';
+    }
+
+    setValidationErrors(errors);
+    if (Object.keys(errors).length) {
+      const firstInvalidField = Object.keys(errors)[0];
+      window.requestAnimationFrame(() =>
+        document.querySelector(`[name="${firstInvalidField}"]`)?.focus(),
       );
-      return;
-    }
-    if (
-      step === 2 &&
-      (!Number(form.weight) || !Number(form.length) || !Number(form.width) || !Number(form.height))
-    ) {
-      notify('Enter valid weight and dimensions.', 'error');
-      return;
-    }
-    if (step === 2 && form.payment === 'COD' && (!Number(form.cod) || Number(form.cod) <= 0)) {
-      notify('Enter the amount the recipient will pay to the courier.', 'error');
       return;
     }
     setStep(step + 1);
@@ -461,6 +512,7 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="pickupName"
                       value={form.pickupName}
                       onChange={update}
+                      error={validationErrors.pickupName}
                       required
                     />
                     <Field
@@ -468,6 +520,8 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="pickupPhone"
                       value={form.pickupPhone}
                       onChange={update}
+                      error={validationErrors.pickupPhone}
+                      type="tel"
                       required
                     />
                     <Field
@@ -475,6 +529,8 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="pickupPin"
                       value={form.pickupPin}
                       onChange={update}
+                      error={validationErrors.pickupPin}
+                      inputMode="numeric"
                       required
                     />
                     <Field
@@ -488,6 +544,7 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="pickupAddress"
                       value={form.pickupAddress}
                       onChange={update}
+                      error={validationErrors.pickupAddress}
                       wide
                       required
                     />
@@ -510,6 +567,7 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="recipient"
                       value={form.recipient}
                       onChange={update}
+                      error={validationErrors.recipient}
                       placeholder="e.g. Aisha Patel"
                       required
                     />
@@ -518,7 +576,9 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="phone"
                       value={form.phone}
                       onChange={update}
+                      error={validationErrors.phone}
                       placeholder="10-digit number"
+                      type="tel"
                       required
                     />
                     <Field
@@ -526,7 +586,9 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="pin"
                       value={form.pin}
                       onChange={update}
+                      error={validationErrors.pin}
                       placeholder="6-digit PIN"
+                      inputMode="numeric"
                       required
                     />
                     <Field
@@ -541,6 +603,7 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                       name="address"
                       value={form.address}
                       onChange={update}
+                      error={validationErrors.address}
                       placeholder="House no., street, landmark"
                       wide
                       required
@@ -598,6 +661,9 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                   name="weight"
                   value={form.weight}
                   onChange={update}
+                  error={validationErrors.weight}
+                  type="number"
+                  min="0.01"
                   required
                 />
                 <Field
@@ -606,9 +672,33 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                   value={form.value}
                   onChange={update}
                 />
-                <Field label="Length (cm)" name="length" value={form.length} onChange={update} />
-                <Field label="Width (cm)" name="width" value={form.width} onChange={update} />
-                <Field label="Height (cm)" name="height" value={form.height} onChange={update} />
+                <Field
+                  label="Length (cm)"
+                  name="length"
+                  value={form.length}
+                  onChange={update}
+                  error={validationErrors.length}
+                  type="number"
+                  min="0.01"
+                />
+                <Field
+                  label="Width (cm)"
+                  name="width"
+                  value={form.width}
+                  onChange={update}
+                  error={validationErrors.width}
+                  type="number"
+                  min="0.01"
+                />
+                <Field
+                  label="Height (cm)"
+                  name="height"
+                  value={form.height}
+                  onChange={update}
+                  error={validationErrors.height}
+                  type="number"
+                  min="0.01"
+                />
                 <Field
                   label="Contents description"
                   name="description"
@@ -628,6 +718,9 @@ function BookingModal({ onClose, onBooked, notify, addresses = [], shipments = [
                     name="cod"
                     value={form.cod}
                     onChange={update}
+                    error={validationErrors.cod}
+                    type="number"
+                    min="0.01"
                     required
                   />
                 )}

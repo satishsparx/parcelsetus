@@ -21,7 +21,6 @@ export default function WorkspaceLayout({
   onBooked,
   tracking,
   onCloseTracking,
-  notify,
 }) {
   return (
     <div className="app-shell">
@@ -52,7 +51,6 @@ export default function WorkspaceLayout({
           addresses={addresses}
           shipments={shipments}
           onBooked={onBooked}
-          notify={notify}
         />
       )}
       {tracking && <TrackingModal shipment={tracking} onClose={onCloseTracking} />}

@@ -20,10 +20,27 @@ function AddressBook({ addresses, setAddresses, notify }) {
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [validationErrors, setValidationErrors] = useState({});
+  const updateField = event => {
+    const { name, value } = event.target;
+    setForm(current => ({ ...current, [name]: value }));
+    setValidationErrors(current => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  };
   const save = async e => {
     e.preventDefault();
-    if (!form.label || !form.contactName || !/^\d{6}$/.test(form.pin) || !form.address) {
-      notify('Add a name, full address, and valid 6-digit PIN.', 'error');
+    const errors = {};
+    if (!form.label.trim()) errors.label = 'Enter a label for this address.';
+    if (!form.contactName.trim()) errors.contactName = 'Enter a contact name.';
+    if (!/^\d{6}$/.test(form.pin.trim())) errors.pin = 'Enter a valid 6-digit PIN code.';
+    if (form.address.trim().length < 5) errors.address = 'Enter a full address.';
+    setValidationErrors(errors);
+    if (Object.keys(errors).length) {
+      document.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
       return;
     }
     const input = {
@@ -56,6 +73,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
           : [data, ...current],
       );
       setForm(emptyForm());
+      setValidationErrors({});
       setShow(false);
       notify(form.id ? 'Pickup address updated.' : 'Address saved to your address book.');
     } catch (saveError) {
@@ -77,6 +95,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
       default: Boolean(address.default),
     });
     setError('');
+    setValidationErrors({});
     setShow(true);
   };
   const remove = async address => {
@@ -97,6 +116,7 @@ function AddressBook({ addresses, setAddresses, notify }) {
   const addNew = () => {
     setForm(emptyForm());
     setError('');
+    setValidationErrors({});
     setShow(true);
   };
   return (
@@ -182,17 +202,20 @@ function AddressBook({ addresses, setAddresses, notify }) {
                   onClick={() => {
                     setShow(false);
                     setForm(emptyForm());
+                    setValidationErrors({});
+                    setError('');
                   }}
                 >
                   <X size={18} />
                 </button>
               </div>
-              <form className="form-grid" onSubmit={save}>
+              <form className="form-grid" onSubmit={save} noValidate>
                 <Field
                   label="Address label"
                   name="label"
                   value={form.label}
-                  onChange={e => setForm({ ...form, label: e.target.value })}
+                  onChange={updateField}
+                  error={validationErrors.label}
                   placeholder="e.g. Main warehouse"
                   required
                 />
@@ -200,27 +223,32 @@ function AddressBook({ addresses, setAddresses, notify }) {
                   label="Contact name"
                   name="contactName"
                   value={form.contactName}
-                  onChange={e => setForm({ ...form, contactName: e.target.value })}
+                  onChange={updateField}
+                  error={validationErrors.contactName}
                   required
                 />
                 <Field
                   label="Phone number"
                   name="phone"
                   value={form.phone}
-                  onChange={e => setForm({ ...form, phone: e.target.value })}
+                  onChange={updateField}
+                  type="tel"
                 />
                 <Field
                   label="PIN code"
                   name="pin"
                   value={form.pin}
-                  onChange={e => setForm({ ...form, pin: e.target.value })}
+                  onChange={updateField}
+                  error={validationErrors.pin}
+                  inputMode="numeric"
                   required
                 />
                 <Field
                   label="Full address"
                   name="address"
                   value={form.address}
-                  onChange={e => setForm({ ...form, address: e.target.value })}
+                  onChange={updateField}
+                  error={validationErrors.address}
                   wide
                   required
                 />
@@ -228,13 +256,13 @@ function AddressBook({ addresses, setAddresses, notify }) {
                   label="City"
                   name="city"
                   value={form.city}
-                  onChange={e => setForm({ ...form, city: e.target.value })}
+                  onChange={updateField}
                 />
                 <Field
                   label="State"
                   name="state"
                   value={form.state}
-                  onChange={e => setForm({ ...form, state: e.target.value })}
+                  onChange={updateField}
                 />
                 <label className="default-address-check">
                   <input

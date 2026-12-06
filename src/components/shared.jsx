@@ -148,10 +148,13 @@ export function Field({
   placeholder,
   wide,
   required,
+  error,
   type = 'text',
+  inputMode,
+  min,
 }) {
   return (
-    <label className={`form-field ${wide ? 'wide' : ''}`}>
+    <label className={`form-field ${wide ? 'wide' : ''} ${error ? 'has-error' : ''}`}>
       <span>
         {label}
         {required && <i>*</i>}
@@ -163,7 +166,16 @@ export function Field({
         onChange={onChange}
         placeholder={placeholder}
         required={required}
+        inputMode={inputMode}
+        min={min}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
       />
+      {error && (
+        <small className="form-field-error" id={`${name}-error`} role="alert">
+          {error}
+        </small>
+      )}
     </label>
   );
 }

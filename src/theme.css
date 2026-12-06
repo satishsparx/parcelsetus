@@ -264,6 +264,15 @@
   background: #171821;
 }
 
+:root[data-theme='dark'] .form-field.has-error input,
+:root[data-theme='dark'] .form-field.has-error select {
+  border-color: #d8757c;
+}
+
+:root[data-theme='dark'] .form-field-error {
+  color: #ff9da3;
+}
+
 :root[data-theme='dark'] .form-field > span,
 :root[data-theme='dark'] .auth-label > input::placeholder {
   color: #a6a6b5;

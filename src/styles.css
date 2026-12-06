@@ -1285,6 +1285,20 @@ button:disabled {
   border-color: #9a89ed;
   box-shadow: 0 0 0 2px #745ce510;
 }
+.form-field.has-error input,
+.form-field.has-error select {
+  border-color: #d96c72;
+}
+.form-field.has-error input:focus,
+.form-field.has-error select:focus {
+  border-color: #c84c56;
+  box-shadow: 0 0 0 2px rgb(200 76 86 / 12%);
+}
+.form-field-error {
+  color: #b6404a;
+  font-size: 11px;
+  line-height: 1.35;
+}
 .form-field input::placeholder {
   color: #b3b4bc;
 }

@@ -129,7 +129,6 @@ function App() {
         onBooked={onBooked}
         tracking={workspaceData.tracking}
         onCloseTracking={() => workspaceData.setTracking(null)}
-        notify={notify}
       >
         {content}
       </WorkspaceLayout>
