@@ -21,7 +21,7 @@ function App() {
   const { auth, setAuth, authView, setAuthView, authToken, authMessage, setAuthMessage } =
     authState;
   const { toast, setToast, notify } = useToast();
-  const workspaceData = useWorkspaceData(auth);
+  const workspaceData = useWorkspaceData(auth, location.pathname);
   const [mobileNav, setMobileNav] = useState(false);
   const bookingOpen = location.pathname === '/book';
 
